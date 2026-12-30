@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>3D Конфигуратор навесов и козырьков</title>
+<style>
+
+  :root {
+    --bg: #f3f5f8;
+    --panel: #ffffff;
+    --ink: #1b2430;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--ink);
+    font-size: 14px; line-height: 1.4;
+  }
+
+
+  .topbar {
+    height: 58px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; position: sticky; top: 0; z-index: 30; gap: 12px;
+  }
+  .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge {
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 3px 7px; border-radius: 6px; letter-spacing: .3px; flex-shrink: 0;
+    cursor: default; user-select: none;
+  }
+  .top-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+
+  .btn {
+    border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+    padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: 13px;
+    cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-soft { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .btn-soft:hover { background: #dbeafe; }
+  .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-del {
+    border: 1px solid #fecaca; background: #fff5f5; color: var(--danger);
+    width: 28px; height: 28px; border-radius: 7px; font-weight: 700; font-size: 15px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .btn-del:hover { background: #fee2e2; }
+  .btn-full { width: 100%; justify-content: center; padding: 12px; font-size: 14.5px; }
+
+
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr 310px;
+    height: calc(100vh - 58px);
+    overflow: hidden;
+  }
+  .col-left, .col-right {
+    background: var(--panel); overflow-y: auto; padding: 16px;
+    border-right: 1px solid var(--border);
+  }
+  .col-right { border-right: none; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+
+
+  .group {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px; margin-bottom: 12px; background: #fff;
+  }
+  .group-title {
+    font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--muted); margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  .group-title small { text-transform: none; font-weight: 600; color: var(--accent); font-size: 12px; }
+
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .cards.cols-1 { grid-template-columns: 1fr; }
+  .card {
+    border: 1.5px solid var(--border); border-radius: 9px; padding: 9px 10px;
+    cursor: pointer; transition: .15s; background: #fff; text-align: left;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .card:hover { border-color: #94a3b8; }
+  .card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .card b { font-size: 13px; color: var(--ink); }
+  .card span { font-size: 11.5px; color: var(--muted); }
+
+
+  .color-notice {
+    margin-top: 10px; display: flex; align-items: flex-start; gap: 7px;
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    padding: 8px 10px; border-radius: 9px; font-size: 12px; line-height: 1.35;
+  }
+  .color-notice-ico { font-weight: 800; font-size: 13px; line-height: 1.2; flex-shrink: 0; }
+
+
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 13px; }
+  .field-head strong { color: var(--accent); font-size: 13.5px; }
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+  .num-input, .text-input, select.text-input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+    font-size: 13.5px; color: var(--ink); background: #fff; width: 100%;
+  }
+  .num-input.compact { width: 72px; text-align: center; padding: 5px; }
+  .num-input:focus, .text-input:focus { outline: none; border-color: var(--accent); }
+  .color-pick {
+    width: 34px; height: 28px; padding: 1px; border: 1px solid var(--border);
+    border-radius: 6px; background: #fff; cursor: pointer;
+  }
+
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px;
+    border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;
+    background: #fff; font-size: 12px; transition: .15s; color: var(--ink);
+  }
+  .swatch.active { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .swatch i {
+    width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); display: inline-block; flex-shrink: 0;
+  }
+
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 0; border-bottom: 1px dashed var(--border); cursor: pointer;
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-row span { font-size: 13px; }
+  .toggle-row small { display: block; font-size: 11.5px; color: var(--muted); }
+  .switch {
+    appearance: none; width: 38px; height: 22px; background: #cbd5e1; border-radius: 99px;
+    position: relative; cursor: pointer; transition: .2s; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; width: 16px; height: 16px; background: #fff;
+    border-radius: 50%; top: 3px; left: 3px; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::after { left: 19px; }
+
+
+  .stage {
+    position: relative; background: linear-gradient(180deg, #eef2f7 0%, #dde5ef 100%);
+    overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none;
+  }
+  .stage.expanded {
+    position: fixed !important; inset: 0 !important; z-index: 95 !important;
+    width: 100vw !important; height: 100dvh !important; max-height: none !important;
+    border: none !important; border-radius: 0 !important;
+  }
+  #canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #canvas3d:active { cursor: grabbing; }
+  .lbl-short { display: none; }
+  .zoom-group { display: inline-flex; gap: 4px; }
+  .tool-btn.icon-btn { min-width: 34px; padding: 7px 9px; text-align: center; justify-content: center; }
+  .stage-badge {
+    position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,.92);
+    backdrop-filter: blur(6px); padding: 8px 12px; border-radius: 10px;
+    box-shadow: var(--shadow); font-size: 12.5px; pointer-events: none;
+  }
+  .stage-badge b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .stage-badge span { color: var(--muted); }
+  .stage-tools {
+    position: absolute; bottom: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    pointer-events: none;
+  }
+  .stage-tools > div { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+  .tool-btn {
+    background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+    border: 1px solid rgba(15,23,42,.1); color: var(--ink);
+    padding: 7px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: .15s;
+  }
+  .tool-btn:hover { background: #fff; }
+  .tool-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .stage-hint {
+    position: absolute; top: 14px; right: 14px; background: rgba(15,23,42,.65);
+    color: #fff; font-size: 11.5px; padding: 5px 10px; border-radius: 8px; pointer-events: none;
+  }
+
+  
+  .price-box {
+    background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff;
+    border-radius: 14px; padding: 16px;
+  }
+  .price-box small { color: #94a3b8; font-size: 12px; display: block; }
+  .price-total { font-size: 28px; font-weight: 800; margin: 4px 0 6px; letter-spacing: -.5px; }
+  .price-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
+  .summary-list { display: flex; flex-direction: column; gap: 7px; }
+  .sum-row {
+    display: flex; justify-content: space-between; gap: 10px; font-size: 13px;
+    padding-bottom: 6px; border-bottom: 1px solid #f1f5f9;
+  }
+  .sum-row span:first-child { color: var(--muted); }
+  .sum-row span:last-child { font-weight: 600; text-align: right; }
+  .breakdown-box {
+    border: 1px solid var(--border); border-radius: 11px; padding: 12px; background: #fafcff;
+  }
+  .breakdown-box h4 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; color: var(--muted); }
+
+  .modal-back {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-back.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 960px; max-height: 90vh;
+    display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.25); overflow: hidden;
+  }
+  .modal.narrow { max-width: 460px; }
+  .modal-head {
+    padding: 15px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; }
+  .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .modal-foot {
+    padding: 12px 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc;
+  }
+
+  .admin-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+  .admin-tabs button {
+    border: none; background: none; padding: 8px 14px; font-weight: 600; color: var(--muted);
+    border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px;
+  }
+  .admin-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .admin-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fcfdff;
+  }
+  .admin-card.wide { grid-column: 1 / -1; }
+  .admin-card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .admin-card h4 { margin: 0; font-size: 13.5px; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .admin-table th, .admin-table td {
+    padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+  }
+  .admin-table th { color: var(--muted); font-weight: 600; background: #f8fafc; white-space: nowrap; }
+  .admin-table input[type="number"] { width: 78px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; }
+  .admin-table input[type="text"], .admin-table select {
+    padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; background: #fff; color: var(--ink);
+  }
+  .cov-checks { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cov-chip {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 11px;
+    background: #f1f5f9; padding: 2px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+  }
+  .code-area {
+    width: 100%; height: 180px; font-family: ui-monospace, monospace; font-size: 11.5px;
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #0f172a; color: #e2e8f0;
+  }
+  .notice {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    padding: 10px 12px; border-radius: 9px; font-size: 12.5px; margin-bottom: 12px;
+  }
+
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap .admin-table { min-width: 360px; }
+  button, .card, .swatch, .tool-btn { -webkit-tap-highlight-color: transparent; }
+
+  .mobile-bar {
+    display: none;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mobile-bar-price { min-width: 0; }
+  .mobile-bar-price small { display: block; font-size: 11px; color: var(--muted); line-height: 1.1; }
+  .mobile-bar-price b { display: block; font-size: 18px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .mobile-bar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  @media (max-width: 1024px) {
+    .topbar { position: relative; height: auto; padding: 10px 12px; gap: 8px; }
+    #brandName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .layout {
+      grid-template-columns: 1fr; height: auto; overflow: visible;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    .stage {
+      order: -1; position: sticky; top: 0; z-index: 25;
+      height: 38vh; min-height: 235px; max-height: 360px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .col-left, .col-right {
+      border: none; border-top: 1px solid var(--border); overflow: visible; padding: 12px;
+    }
+    .admin-grid { grid-template-columns: 1fr; }
+    .mobile-bar { display: flex; }
+  }
+
+  @media (max-width: 640px) {
+    .brand { font-size: 14px; gap: 7px; }
+    .top-actions .btn { padding: 7px 10px; font-size: 12.5px; }
+    .stage { height: 35vh; min-height: 220px; max-height: 310px; }
+    .stage-hint { display: none; }
+    .stage-badge {
+      top: 8px; left: 8px; padding: 6px 9px;
+      max-width: calc(100% - 16px); font-size: 11.5px;
+    }
+    .stage-badge b, .stage-badge span {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .stage-tools {
+      bottom: 8px; left: 8px; right: 8px; gap: 5px;
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .stage-tools > div { flex-wrap: nowrap; gap: 4px; flex-shrink: 0; }
+    .tool-btn { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+    .tool-btn.icon-btn { min-width: 32px; padding: 6px 8px; }
+    .lbl-full { display: none; }
+    .lbl-short { display: inline; }
+
+    .num-input, .text-input, select.text-input { font-size: 16px; }
+    .num-input.compact { width: 76px; }
+    input[type="range"] { height: 28px; }
+
+    .modal-back { padding: 8px; }
+    .modal { max-height: 92dvh; border-radius: 14px; }
+    .modal-head, .modal-body, .modal-foot { padding-left: 14px; padding-right: 14px; }
+    .modal-foot { flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge" id="secretBadge" onclick="onBadgeClick()">3D</span>
+    <span id="brandName">Конфигуратор навесов и козырьков</span>
+  </div>
+  <div class="top-actions" id="adminBtnWrap">
+    <button class="btn" onclick="openAdminAuth()">⚙ Админ-панель</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="col-left" id="controlsPanel"></aside>
+
+  <section class="stage" id="stageWrap">
+    <canvas id="canvas3d"></canvas>
+    <div class="stage-badge" id="stageBadge">
+      <b>Загрузка 3D...</b>
+      <span></span>
+    </div>
+    <div class="stage-hint">Мышь: крутить · Колесо: масштаб</div>
+    <div class="stage-tools">
+      <div>
+        <button class="tool-btn" id="btnBare" onclick="toggleBare()"><span class="lbl-full">Без покрытия (каркас)</span><span class="lbl-short">Каркас</span></button>
+        <button class="tool-btn" id="btnBackdrop" onclick="toggleBackdrop()"><span class="lbl-full">Фон: Студия</span><span class="lbl-short">Студия</span></button>
+      </div>
+      <div>
+        <div class="zoom-group">
+          <button class="tool-btn icon-btn" onclick="zoomBy(0.84)" title="Приблизить" aria-label="Приблизить">+</button>
+          <button class="tool-btn icon-btn" onclick="zoomBy(1.18)" title="Отдалить" aria-label="Отдалить">−</button>
+        </div>
+        <button class="tool-btn" id="btnAutoRot" onclick="toggleAutoRotate()" title="Автоповорот"><span class="lbl-full">Автоповорот</span><span class="lbl-short">↻</span></button>
+        <button class="tool-btn" onclick="resetCamera()" title="Сброс вида"><span class="lbl-full">Сброс вида</span><span class="lbl-short">Сброс</span></button>
+        <button class="tool-btn" onclick="downloadPng()" title="Скачать картинку PNG"><span class="lbl-full">Скачать PNG</span><span class="lbl-short">PNG</span></button>
+        <button class="tool-btn icon-btn" id="btnExpand3d" onclick="toggleExpand3D()" title="На весь экран" aria-label="На весь экран">⛶</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col-right" id="summaryCol">
+    <div class="price-box">
+      <small id="priceLabel">Предварительная стоимость</small>
+      <div class="price-total" id="priceTotal">0 ₽</div>
+      <div class="price-sub" id="priceSub">С учётом выбранных опций</div>
+      <button class="btn btn-primary btn-full" onclick="openOrderModal()">Оставить заявку на расчёт</button>
+    </div>
+
+    <div class="breakdown-box" id="breakdownBox">
+      <h4>Детализация стоимости</h4>
+      <div class="summary-list" id="breakdownList"></div>
+    </div>
+
+    <div class="breakdown-box">
+      <h4>Выбранная комплектация</h4>
+      <div class="summary-list" id="specList"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-price">
+    <small id="mPriceLabel">Предварительно</small>
+    <b id="mPriceTotal">0 ₽</b>
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="btn" onclick="scrollToSummary()">Смета</button>
+    <button class="btn btn-primary" onclick="openOrderModal()">Заявка</button>
+  </div>
+</div>
+
+<div class="modal-back" id="pinModal">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h3>Вход в панель администратора</h3>
+      <button class="btn btn-sm" onclick="closeModal('pinModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0;color:var(--muted)">Введите пароль администратора для редактирования цен и опций.</p>
+      <input type="password" id="pinInput" class="text-input" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')checkPin()">
+      <p id="pinError" style="color:var(--danger);font-size:12.5px;display:none;margin:8px 0 0">Неверный пароль</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('pinModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="checkPin()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="adminModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚙ Настройки прайса, опций и безопасности</h3>
+      <button class="btn btn-sm" onclick="closeModal('adminModal')">✕ Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <div class="admin-tabs">
+        <button class="active" data-tab="pricing" onclick="switchAdminTab('pricing', this)">Расчёт, услуги и пароль</button>
+        <button data-tab="canopy" onclick="switchAdminTab('canopy', this)">Навесы и доп. опции</button>
+        <button data-tab="colors" onclick="switchAdminTab('colors', this)">Цвета</button>
+        <button data-tab="export" onclick="switchAdminTab('export', this)">Сохранение и перенос</button>
+      </div>
+      <div id="adminContent"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" onclick="resetAdminConfig()">Сбросить по умолчанию</button>
+      <button class="btn btn-primary" onclick="saveAdminAndClose()">Сохранить и применить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="orderModal">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h3>Заявка на расчёт</h3>
+      <button class="btn btn-sm" onclick="closeModal('orderModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="orderSummary" class="notice" style="white-space:pre-line"></div>
+      <div class="field">
+        <label class="field-head">Ваше имя *</label>
+        <input type="text" id="custName" class="text-input" placeholder="Иван">
+      </div>
+      <div class="field">
+        <label class="field-head">Телефон *</label>
+        <input type="tel" id="custPhone" class="text-input" placeholder="+7 (999) 000-00-00">
+      </div>
+      <div class="field">
+        <label class="field-head">Комментарий / Адрес</label>
+        <input type="text" id="custComment" class="text-input" placeholder="Город, пожелания по монтажу">
+      </div>
+      <p id="orderResult" style="display:none;color:var(--ok);font-weight:600;margin:10px 0 0"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('orderModal')">Закрыть</button>
+      <button class="btn btn-primary" onclick="submitOrder()">Отправить заявку</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+        onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'"></script>
+
+<script>
+
+const DEFAULT_CONFIG = {
+  "companyName": "Конфигуратор навесов и козырьков",
+  "adminPassHash": "68e85c830d8d95338299c2a6109d879d5bd6f04a8de58ad4ea0c1450bf7632fa",
+  "hideAdminBtn": false,
+  "hidePrices": false,
+  "colorNotice": "Наличие и точный оттенок цветов уточняйте по телефону. Цветопередача экрана может отличаться от реального материала.",
+  "services": {
+    "installMode": "percent",
+    "installPercent": 15,
+    "installFixed": 15000,
+    "deliveryMode": "zones",
+    "deliveryPerKm": 80,
+    "deliveryBaseKm": 1500,
+    "deliveryZones": [
+      {
+        "id": "city",
+        "name": "В пределах города",
+        "price": 3500,
+        "enabled": true
+      },
+      {
+        "id": "z50",
+        "name": "Область до 50 км",
+        "price": 6500,
+        "enabled": true
+      },
+      {
+        "id": "z100",
+        "name": "Область 50–100 км",
+        "price": 10500,
+        "enabled": true
+      }
+    ]
+  },
+  "canopy": {
+    "calcMode": "area",
+    "elemPostPrice": 4200,
+    "elemTrussMeter": 1150,
+    "elemVisorBracket": 3500,
+    "baseArea": 12,
+    "basePrice": 65000,
+    "stepPricePerSqm": 4800,
+    "limits": {
+      "canopy": {
+        "wMin": 2,
+        "wMax": 12,
+        "lMin": 2,
+        "lMax": 20,
+        "hMin": 2,
+        "hMax": 4,
+        "step": 0.5
+      },
+      "visor": {
+        "wMin": 1,
+        "wMax": 4,
+        "lMin": 0.8,
+        "lMax": 2.5,
+        "hMin": 2,
+        "hMax": 3.2,
+        "step": 0.1
+      }
+    },
+    "placements": [
+      {
+        "id": "free",
+        "name": "Отдельно стоящий",
+        "sub": "На столбах с 2 сторон",
+        "coeff": 1,
+        "enabled": true
+      },
+      {
+        "id": "wall",
+        "name": "Пристроенный к стене",
+        "sub": "Крепление к дому + столбы",
+        "coeff": 0.95,
+        "enabled": true
+      },
+      {
+        "id": "visor",
+        "name": "Козырёк над крыльцом",
+        "sub": "На кронштейнах без столбов",
+        "coeff": 1.15,
+        "enabled": true
+      }
+    ],
+    "roofTypes": [
+      {
+        "id": "arch",
+        "name": "Арочный",
+        "coeff": 1,
+        "allowWall": false,
+        "enabled": true
+      },
+      {
+        "id": "semiarch",
+        "name": "Полуарочный",
+        "coeff": 1,
+        "allowWall": true,
+        "enabled": true
+      },
+      {
+        "id": "mono",
+        "name": "Односкатный",
+        "coeff": 0.95,
+        "allowWall": true,
+        "enabled": true
+      },
+      {
+        "id": "gable",
+        "name": "Двускатный",
+        "coeff": 1.12,
+        "allowWall": false,
+        "enabled": true
+      },
+      {
+        "id": "hip",
+        "name": "Вальмовый (4 ск.)",
+        "coeff": 1.28,
+        "allowWall": false,
+        "enabled": true
+      },
+      {
+        "id": "hitech",
+        "name": "Хай-тек (плоский)",
+        "coeff": 1.22,
+        "allowWall": true,
+        "enabled": true
+      }
+    ],
+    "coverages": [
+      {
+        "id": "poly_cell",
+        "name": "Сотовый поликарбонат",
+        "priceSqm": 5400,
+        "materialSqm": 1100,
+        "visual": "poly_cell",
+        "enabled": true
+      },
+      {
+        "id": "poly_mono",
+        "name": "Монолитный поликарбонат",
+        "priceSqm": 7900,
+        "materialSqm": 2800,
+        "visual": "poly_mono",
+        "enabled": true
+      },
+      {
+        "id": "prof",
+        "name": "Профнастил",
+        "priceSqm": 5200,
+        "materialSqm": 950,
+        "visual": "prof",
+        "enabled": true
+      },
+      {
+        "id": "tile",
+        "name": "Металлочерепица",
+        "priceSqm": 5900,
+        "materialSqm": 1350,
+        "visual": "tile",
+        "enabled": true
+      },
+      {
+        "id": "none",
+        "name": "Только каркас",
+        "priceSqm": 3800,
+        "materialSqm": 0,
+        "visual": "none",
+        "enabled": true
+      }
+    ],
+    "roofColors": [
+      {
+        "id": "cell_amber",
+        "name": "Янтарь",
+        "hex": "#c9822b",
+        "opacity": 0.58,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_clear",
+        "name": "Прозрачный",
+        "hex": "#d6eef8",
+        "opacity": 0.34,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_bronze",
+        "name": "Бронзовый",
+        "hex": "#6f4928",
+        "opacity": 0.62,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_turquoise",
+        "name": "Бирюза",
+        "hex": "#1ca3a8",
+        "opacity": 0.56,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_blue",
+        "name": "Синий",
+        "hex": "#2260b5",
+        "opacity": 0.58,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_green",
+        "name": "Зелёный",
+        "hex": "#288049",
+        "opacity": 0.58,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "cell_graphite",
+        "name": "Графит",
+        "hex": "#4f565f",
+        "opacity": 0.6,
+        "forCoverages": [
+          "poly_cell"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "mono_clear",
+        "name": "Прозрачный",
+        "hex": "#dff2fa",
+        "opacity": 0.28,
+        "forCoverages": [
+          "poly_mono"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "mono_bronze",
+        "name": "Бронзовый",
+        "hex": "#6b4728",
+        "opacity": 0.5,
+        "forCoverages": [
+          "poly_mono"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "ral8017",
+        "name": "RAL 8017 Коричневый",
+        "hex": "#4a322c",
+        "opacity": 1,
+        "forCoverages": [
+          "prof",
+          "tile"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "ral7024",
+        "name": "RAL 7024 Графит",
+        "hex": "#464b54",
+        "opacity": 1,
+        "forCoverages": [
+          "prof",
+          "tile"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "ral6005",
+        "name": "RAL 6005 Зелёный",
+        "hex": "#274736",
+        "opacity": 1,
+        "forCoverages": [
+          "prof",
+          "tile"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "ral3005",
+        "name": "RAL 3005 Вишня",
+        "hex": "#69202a",
+        "opacity": 1,
+        "forCoverages": [
+          "prof",
+          "tile"
+        ],
+        "enabled": true
+      },
+      {
+        "id": "ral8004",
+        "name": "RAL 8004 Терракота",
+        "hex": "#8f3f27",
+        "opacity": 1,
+        "forCoverages": [
+          "prof",
+          "tile"
+        ],
+        "enabled": true
+      }
+    ],
+    "metalColors": [
+      {
+        "id": "ral8017",
+        "name": "RAL 8017 Шоколад",
+        "hex": "#3d2b27",
+        "enabled": true
+      },
+      {
+        "id": "ral7024",
+        "name": "RAL 7024 Графит",
+        "hex": "#3f434a",
+        "enabled": true
+      },
+      {
+        "id": "ral9005",
+        "name": "RAL 9005 Чёрный",
+        "hex": "#1c2026",
+        "enabled": true
+      },
+      {
+        "id": "ral6005",
+        "name": "RAL 6005 Зелёный",
+        "hex": "#283c30",
+        "enabled": true
+      },
+      {
+        "id": "grey",
+        "name": "Грунт серый",
+        "hex": "#737a82",
+        "enabled": true
+      }
+    ],
+    "foundations": [
+      {
+        "id": "none",
+        "name": "Без фундамента",
+        "pricePerPost": 0,
+        "visual": "none",
+        "enabled": true
+      },
+      {
+        "id": "concrete",
+        "name": "Бетонирование",
+        "pricePerPost": 2200,
+        "visual": "concrete",
+        "enabled": true
+      },
+      {
+        "id": "screw",
+        "name": "Винтовые сваи",
+        "pricePerPost": 3400,
+        "visual": "screw",
+        "enabled": true
+      },
+      {
+        "id": "anchor",
+        "name": "Анкерение в плиту",
+        "pricePerPost": 1500,
+        "visual": "anchor",
+        "enabled": true
+      }
+    ],
+    "extraServices": [
+      {
+        "id": "gutter",
+        "name": "Водосточная система",
+        "sub": "Желоба и трубы по краям ската",
+        "unit": "eave_m",
+        "price": 1400,
+        "visual": "gutter",
+        "enabled": false
+      },
+      {
+        "id": "snowGuard",
+        "name": "Снегозадержатели",
+        "sub": "Трубчатые вдоль скатов",
+        "unit": "eave_m",
+        "price": 1600,
+        "visual": "snowGuard",
+        "enabled": false
+      }
+    ]
+  }
+};
+
+
+const STORAGE_KEY = "canopy_configurator_v6";
+let CFG = loadConfig();
+let viewOpts = { bare: false, backdrop: "studio", autoRotate: false };
+
+const state = {
+  placement: "free",
+  roofType: "arch",
+  width: 4,
+  length: 6,
+  height: 2.5,
+  coverage: "poly_cell",
+  roofColor: "cell_amber",
+  metalColor: "ral8017",
+  foundation: "concrete",
+  extras: {},
+  install: true,
+  delivery: true,
+  deliveryZone: "city",
+  deliveryKm: 20
+};
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function escHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function makeId(prefix) {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+}
+
+function sha256(str) {
+  const bytes = new TextEncoder().encode(str);
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rrot = (x, n) => (x >>> n) | (x << (32 - n));
+  const bitLen = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) & ~63);
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(padLen - 4, bitLen >>> 0, false);
+
+  const W = new Uint32Array(64);
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rrot(W[i - 15], 7) ^ rrot(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rrot(W[i - 2], 17) ^ rrot(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map(x => x.toString(16).padStart(8, "0")).join("");
+}
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return deepClone(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    const cfg = Object.assign(deepClone(DEFAULT_CONFIG), parsed);
+    if (!Array.isArray(cfg.canopy.extraServices)) cfg.canopy.extraServices = deepClone(DEFAULT_CONFIG.canopy.extraServices);
+    return cfg;
+  } catch (e) {
+    return deepClone(DEFAULT_CONFIG);
+  }
+}
+
+function saveConfigToBrowser() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(CFG));
+}
+
+let badgeClicks = 0, badgeTimer = null;
+function onBadgeClick() {
+  badgeClicks++;
+  clearTimeout(badgeTimer);
+  if (badgeClicks >= 3) {
+    badgeClicks = 0;
+    openAdminAuth();
+  } else {
+    badgeTimer = setTimeout(() => { badgeClicks = 0; }, 700);
+  }
+}
+
+
+const EXTRA_UNITS = {
+  fixed:   "Фикс. сумма (₽)",
+  sqm:     "За м² кровли (₽/м²)",
+  eave_m:  "За п.м. ската (₽/п.м.)",
+  perim_m: "За п.м. периметра (₽/п.м.)",
+  post:    "За каждый столб (₽/ст.)",
+  percent: "% от конструкции"
+};
+
+function fmtRub(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+}
+
+function getEnabled(list) {
+  return (list || []).filter(x => x.enabled !== false);
+}
+
+function getCovObj(id) {
+  return CFG.canopy.coverages.find(x => x.id === id) || CFG.canopy.coverages[0];
+}
+
+function getCovVisual(covObj) {
+  return (covObj && (covObj.visual || covObj.id)) || "poly_cell";
+}
+
+function isCovNone(covObj) {
+  return getCovVisual(covObj) === "none";
+}
+
+function getAvailableRoofTypes() {
+  const nearWall = state.placement === "wall" || state.placement === "visor";
+  return getEnabled(CFG.canopy.roofTypes).filter(r => !nearWall || r.allowWall !== false);
+}
+
+function getAvailableRoofColors() {
+  const covObj = getCovObj(state.coverage);
+  const vis = getCovVisual(covObj);
+  const enabled = getEnabled(CFG.canopy.roofColors);
+  const exact = enabled.filter(c => Array.isArray(c.forCoverages) && (c.forCoverages.includes(state.coverage) || c.forCoverages.includes("*")));
+  if (exact.length) return exact;
+  const byVisual = enabled.filter(c => Array.isArray(c.forCoverages) && c.forCoverages.includes(vis));
+  return byVisual.length ? byVisual : enabled;
+}
+
+function isExtraVisible(ex) {
+  if (ex.enabled === false) return false;
+  const covObj = getCovObj(state.coverage);
+  if ((ex.visual === "gutter" || ex.visual === "snowGuard") && isCovNone(covObj)) return false;
+  if (ex.visual === "snowGuard" && state.roofType === "hitech") return false;
+  return true;
+}
+
+function sanitizeState() {
+  const ensure = (arr, cur, key = "id") => {
+    const en = getEnabled(arr);
+    if (!en.length) return cur;
+    return en.some(x => x[key] === cur) ? cur : en[0][key];
+  };
+  state.placement = ensure(CFG.canopy.placements, state.placement);
+  state.roofType = ensure(getAvailableRoofTypes(), state.roofType);
+  state.coverage = ensure(CFG.canopy.coverages, state.coverage);
+  state.roofColor = ensure(getAvailableRoofColors(), state.roofColor);
+  state.metalColor = ensure(CFG.canopy.metalColors, state.metalColor);
+  state.foundation = ensure(CFG.canopy.foundations, state.foundation);
+  state.deliveryZone = ensure(CFG.services.deliveryZones, state.deliveryZone);
+
+  const lim = state.placement === "visor" ? CFG.canopy.limits.visor : CFG.canopy.limits.canopy;
+  state.width = Math.min(Math.max(state.width, lim.wMin), lim.wMax);
+  state.length = Math.min(Math.max(state.length, lim.lMin), lim.lMax);
+  state.height = Math.min(Math.max(state.height, lim.hMin), lim.hMax);
+}
+
+function calcCanopy() {
+  const s = state;
+  const cfg = CFG.canopy;
+  const area = +(s.width * s.length).toFixed(2);
+  const perim = +((s.width + s.length) * 2).toFixed(1);
+  const placeObj = cfg.placements.find(x => x.id === s.placement) || cfg.placements[0];
+  const roofObj = cfg.roofTypes.find(x => x.id === s.roofType) || cfg.roofTypes[0];
+  const covObj = getCovObj(s.coverage);
+  const roofColObj = cfg.roofColors.find(x => x.id === s.roofColor) || cfg.roofColors[0];
+  const metalColObj = cfg.metalColors.find(x => x.id === s.metalColor) || cfg.metalColors[0];
+  const foundObj = cfg.foundations.find(x => x.id === s.foundation) || cfg.foundations[0];
+
+  const postsPerRow = Math.max(2, Math.ceil(s.length / 2.5) + 1);
+  const postsCount = s.placement === "visor" ? 0 : (s.placement === "wall" ? postsPerRow : postsPerRow * 2);
+  const trussesCount = Math.max(2, Math.ceil(s.length / 1.2) + 1);
+
+  let baseSum = 0;
+  let modeDesc = "";
+
+  if (cfg.calcMode === "area") {
+    baseSum = area * covObj.priceSqm * roofObj.coeff * placeObj.coeff;
+    modeDesc = `${area} м² × ${fmtRub(covObj.priceSqm)}/м²`;
+  } else if (cfg.calcMode === "elements") {
+    const trussMeters = trussesCount * s.width * 2.1 + s.length * 2;
+    const postsSum = s.placement === "visor" ? cfg.elemVisorBracket : postsCount * cfg.elemPostPrice;
+    baseSum = (postsSum + trussMeters * cfg.elemTrussMeter + area * covObj.materialSqm) * roofObj.coeff;
+    modeDesc = `Детально: каркас + ${postsCount} ст. + кровля`;
+  } else {
+    const extraArea = Math.max(0, area - cfg.baseArea);
+    baseSum = (cfg.basePrice + extraArea * cfg.stepPricePerSqm) * roofObj.coeff * placeObj.coeff;
+    modeDesc = `База до ${cfg.baseArea} м² + шаг по м²`;
+  }
+
+  const lines = [{ label: `Конструкция (${modeDesc})`, val: baseSum }];
+
+  const foundSum = postsCount * foundObj.pricePerPost;
+  if (foundSum > 0) lines.push({ label: `${foundObj.name} (${postsCount} шт.)`, val: foundSum });
+
+  // Расчёт всех включённых дополнительных услуг (включая добавленные админом)
+  const eaveSides = (s.roofType === "mono" || s.roofType === "semiarch" || s.roofType === "hitech" || s.placement === "visor") ? 1 : 2;
+  const eaveLen = +(s.length * eaveSides).toFixed(1);
+  let extrasSum = 0;
+  const activeExtrasNames = [];
+
+  (cfg.extraServices || []).forEach(ex => {
+    if (!isExtraVisible(ex) || !s.extras[ex.id]) return;
+    let sum = 0;
+    let detail = "";
+    const price = +ex.price || 0;
+    if (ex.unit === "fixed") {
+      sum = price;
+    } else if (ex.unit === "sqm") {
+      sum = area * price;
+      detail = ` (${area} м²)`;
+    } else if (ex.unit === "eave_m") {
+      sum = eaveLen * price;
+      detail = ` (${eaveLen} м)`;
+    } else if (ex.unit === "perim_m") {
+      sum = perim * price;
+      detail = ` (${perim} м)`;
+    } else if (ex.unit === "post") {
+      sum = postsCount * price;
+      detail = ` (${postsCount} ст.)`;
+    } else if (ex.unit === "percent") {
+      sum = baseSum * (price / 100);
+      detail = ` (${price}%)`;
+    }
+    extrasSum += sum;
+    activeExtrasNames.push(ex.name);
+    lines.push({ label: `${ex.name}${detail}`, val: sum });
+  });
+
+  const productSubtotal = baseSum + foundSum + extrasSum;
+
+  let installSum = 0;
+  if (s.install) {
+    installSum = CFG.services.installMode === "percent"
+      ? productSubtotal * (CFG.services.installPercent / 100)
+      : CFG.services.installFixed;
+    lines.push({
+      label: CFG.services.installMode === "percent" ? `Монтаж (${CFG.services.installPercent}%)` : "Монтаж",
+      val: installSum
+    });
+  }
+
+  let deliverySum = 0;
+  if (s.delivery) {
+    if (CFG.services.deliveryMode === "zones") {
+      const z = CFG.services.deliveryZones.find(x => x.id === s.deliveryZone) || CFG.services.deliveryZones[0];
+      deliverySum = z ? z.price : 0;
+      lines.push({ label: `Доставка (${z ? z.name : ""})`, val: deliverySum });
+    } else {
+      deliverySum = CFG.services.deliveryBaseKm + s.deliveryKm * CFG.services.deliveryPerKm;
+      lines.push({ label: `Доставка (${s.deliveryKm} км)`, val: deliverySum });
+    }
+  }
+
+  const total = productSubtotal + installSum + deliverySum;
+  const specs = [
+    ["Тип", `${placeObj.name} · ${roofObj.name}`],
+    ["Размеры (Ш×Д×В)", `${s.width} × ${s.length} × ${s.height} м (${area} м²)`],
+    ["Покрытие", isCovNone(covObj) ? covObj.name : `${covObj.name} (${roofColObj ? roofColObj.name : "—"})`],
+    ["Каркас", metalColObj ? metalColObj.name : "—"],
+    ["Опоры / Фермы", s.placement === "visor" ? "Кронштейны (без столбов)" : `${postsCount} столбов · ${trussesCount} ферм`],
+    ["Фундамент", s.placement === "visor" ? "Крепление в стену" : foundObj.name]
+  ];
+  if (activeExtrasNames.length) specs.push(["Доп. услуги", activeExtrasNames.join(", ")]);
+
+  return { total, lines, specs, title: `${placeObj.name}: ${roofObj.name}`, sub: `${s.width} × ${s.length} м · ${area} м²` };
+}
+
+
+function renderAll() {
+  sanitizeState();
+  document.getElementById("brandName").textContent = CFG.companyName;
+  document.getElementById("adminBtnWrap").style.display = CFG.hideAdminBtn ? "none" : "flex";
+  renderControls();
+  renderSummary();
+  rebuild3D();
+}
+
+function renderControls() {
+  const wrap = document.getElementById("controlsPanel");
+  const s = state;
+  const lim = s.placement === "visor" ? CFG.canopy.limits.visor : CFG.canopy.limits.canopy;
+  const placements = getEnabled(CFG.canopy.placements);
+  const roofTypes = getAvailableRoofTypes();
+  const coverages = getEnabled(CFG.canopy.coverages);
+  const covObj = getCovObj(s.coverage);
+  const roofColors = getAvailableRoofColors();
+  const metalColors = getEnabled(CFG.canopy.metalColors);
+  const foundations = getEnabled(CFG.canopy.foundations);
+  const visibleExtras = (CFG.canopy.extraServices || []).filter(isExtraVisible);
+  const zones = getEnabled(CFG.services.deliveryZones);
+
+  wrap.innerHTML = `
+    <div class="group">
+      <div class="group-title">1. Размещение</div>
+      <div class="cards cols-1">
+        ${placements.map(p => `
+          <button class="card ${s.placement === p.id ? "active" : ""}" onclick="setPlacement('${escHtml(p.id)}')">
+            <b>${escHtml(p.name)}</b><span>${escHtml(p.sub || "")}</span>
+          </button>`).join("")}
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">2. Форма крыши</div>
+      <div class="cards">
+        ${roofTypes.map(r => `
+          <button class="card ${s.roofType === r.id ? "active" : ""}" onclick="setVal('roofType','${escHtml(r.id)}')">
+            <b>${escHtml(r.name)}</b>
+          </button>`).join("")}
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">3. Размеры <small>${(s.width * s.length).toFixed(1)} м²</small></div>
+      <div class="field">
+        <div class="field-head"><span>${s.placement === "visor" ? "Вылет от стены" : "Ширина"}, м</span><strong>${s.width} м</strong></div>
+        <div class="range-row">
+          <input type="range" min="${lim.wMin}" max="${lim.wMax}" step="${lim.step}" value="${s.width}" oninput="setNum('width',this.value)">
+          <input type="number" class="num-input compact" min="${lim.wMin}" max="${lim.wMax}" step="${lim.step}" value="${s.width}" onchange="setNum('width',this.value)">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><span>${s.placement === "visor" ? "Ширина вдоль стены" : "Длина"}, м</span><strong>${s.length} м</strong></div>
+        <div class="range-row">
+          <input type="range" min="${lim.lMin}" max="${lim.lMax}" step="${lim.step}" value="${s.length}" oninput="setNum('length',this.value)">
+          <input type="number" class="num-input compact" min="${lim.lMin}" max="${lim.lMax}" step="${lim.step}" value="${s.length}" onchange="setNum('length',this.value)">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><span>${s.placement === "visor" ? "Высота монтажа" : "Высота столбов"}, м</span><strong>${s.height} м</strong></div>
+        <div class="range-row">
+          <input type="range" min="${lim.hMin}" max="${lim.hMax}" step="0.1" value="${s.height}" oninput="setNum('height',this.value)">
+          <input type="number" class="num-input compact" min="${lim.hMin}" max="${lim.hMax}" step="0.1" value="${s.height}" onchange="setNum('height',this.value)">
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-title">4. Покрытие и цвета</div>
+      <div class="cards cols-1" style="margin-bottom:10px">
+        ${coverages.map(c => `
+          <button class="card ${s.coverage === c.id ? "active" : ""}" onclick="setVal('coverage','${escHtml(c.id)}')">
+            <b>${escHtml(c.name)}</b>
+          </button>`).join("")}
+      </div>
+      ${!isCovNone(covObj) && roofColors.length ? `
+        <div class="field">
+          <div class="field-head"><span>Цвет кровли</span></div>
+          <div class="swatches">
+            ${roofColors.map(c => `
+              <button class="swatch ${s.roofColor === c.id ? "active" : ""}" onclick="setVal('roofColor','${escHtml(c.id)}')">
+                <i style="background:${escHtml(c.hex)}"></i>${escHtml(c.name)}
+              </button>`).join("")}
+          </div>
+        </div>` : ""}
+      ${metalColors.length ? `
+        <div class="field" style="margin-top:10px">
+          <div class="field-head"><span>Цвет каркаса</span></div>
+          <div class="swatches">
+            ${metalColors.map(c => `
+              <button class="swatch ${s.metalColor === c.id ? "active" : ""}" onclick="setVal('metalColor','${escHtml(c.id)}')">
+                <i style="background:${escHtml(c.hex)}"></i>${escHtml(c.name)}
+              </button>`).join("")}
+          </div>
+        </div>` : ""}
+      ${CFG.colorNotice ? `
+        <div class="color-notice">
+          <span class="color-notice-ico">ℹ</span>
+          <span>${escHtml(CFG.colorNotice)}</span>
+        </div>` : ""}
+    </div>
+
+    ${s.placement !== "visor" && foundations.length ? `
+    <div class="group">
+      <div class="group-title">5. Фундамент</div>
+      <div class="cards">
+        ${foundations.map(f => `
+          <button class="card ${s.foundation === f.id ? "active" : ""}" onclick="setVal('foundation','${escHtml(f.id)}')">
+            <b>${escHtml(f.name)}</b>
+          </button>`).join("")}
+      </div>
+    </div>` : ""}
+
+    <div class="group">
+      <div class="group-title">Дополнительно и услуги</div>
+      ${visibleExtras.map(ex => `
+        <label class="toggle-row">
+          <span>${escHtml(ex.name)}${ex.sub ? `<small>${escHtml(ex.sub)}</small>` : ""}</span>
+          <input type="checkbox" class="switch" ${s.extras[ex.id] ? "checked" : ""} onchange="setExtra('${escHtml(ex.id)}',this.checked)">
+        </label>`).join("")}
+      <label class="toggle-row">
+        <span>Профессиональный монтаж<small>Сборка и установка под ключ</small></span>
+        <input type="checkbox" class="switch" ${s.install ? "checked" : ""} onchange="setBool('install',this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>Доставка на участок</span>
+        <input type="checkbox" class="switch" ${s.delivery ? "checked" : ""} onchange="setBool('delivery',this.checked)">
+      </label>
+      ${s.delivery ? (CFG.services.deliveryMode === "zones" && zones.length ? `
+        <div class="field" style="margin-top:8px">
+          <select class="text-input" onchange="setVal('deliveryZone',this.value)">
+            ${zones.map(z => `<option value="${escHtml(z.id)}" ${s.deliveryZone === z.id ? "selected" : ""}>${escHtml(z.name)}</option>`).join("")}
+          </select>
+        </div>` : `
+        <div class="field" style="margin-top:8px">
+          <div class="field-head"><span>Расстояние, км</span><strong>${s.deliveryKm} км</strong></div>
+          <input type="range" min="5" max="150" step="5" value="${s.deliveryKm}" oninput="setNum('deliveryKm',this.value)" style="width:100%">
+        </div>`) : ""}
+    </div>
+  `;
+}
+
+function setPlacement(val) {
+  const prev = state.placement;
+  state.placement = val;
+  if (val === "visor" && prev !== "visor") {
+    state.width = 1.2;
+    state.length = 2.0;
+    state.height = 2.3;
+  } else if (val !== "visor" && prev === "visor") {
+    state.width = 4.0;
+    state.length = 6.0;
+    state.height = 2.5;
+  }
+  renderAll();
+  resetCamera();
+}
+function setVal(key, val) { state[key] = val; renderAll(); }
+function setNum(key, val) { state[key] = parseFloat(val) || 0; renderAll(); }
+function setBool(key, val) { state[key] = !!val; renderAll(); }
+function setExtra(id, val) { state.extras[id] = !!val; renderAll(); }
+
+function renderSummary() {
+  const res = calcCanopy();
+  const badge = document.getElementById("stageBadge");
+  badge.innerHTML = `<b>${escHtml(res.title)}</b><span>${escHtml(res.sub)}</span>`;
+
+  if (CFG.hidePrices) {
+    document.getElementById("priceLabel").textContent = "Стоимость";
+    document.getElementById("priceTotal").textContent = "По запросу";
+    document.getElementById("priceSub").textContent = "Точную стоимость уточняйте по телефону";
+    document.getElementById("breakdownBox").style.display = "none";
+    document.getElementById("mPriceLabel").textContent = "Стоимость";
+    document.getElementById("mPriceTotal").textContent = "По запросу";
+  } else {
+    document.getElementById("priceLabel").textContent = "Предварительная стоимость";
+    document.getElementById("priceTotal").textContent = fmtRub(res.total);
+    document.getElementById("priceSub").textContent = "С учётом выбранных опций и услуг";
+    document.getElementById("breakdownBox").style.display = "block";
+    document.getElementById("mPriceLabel").textContent = "Предварительно";
+    document.getElementById("mPriceTotal").textContent = fmtRub(res.total);
+    document.getElementById("breakdownList").innerHTML = res.lines.map(l => `
+      <div class="sum-row">
+        <span>${escHtml(l.label)}</span>
+        <span>${l.val < 0 ? "− " + fmtRub(-l.val) : fmtRub(l.val)}</span>
+      </div>`).join("");
+  }
+
+  document.getElementById("specList").innerHTML = res.specs.map(([k, v]) => `
+    <div class="sum-row"><span>${escHtml(k)}</span><span>${escHtml(v)}</span></div>`).join("");
+}
+
+let scene, camera, renderer, modelGroup, envGroup;
+let camSph = { theta: 0.72, phi: 1.12, radius: 10.5, targetY: 1.3 };
+let dragState = { active: false, x: 0, y: 0 };
+const texCache = {};
+
+function getCoverageTextures(covVisual, hexColor) {
+  const key = `${covVisual}_${hexColor}`;
+  if (texCache[key]) return texCache[key];
+
+  const cMap = document.createElement("canvas");
+  const cBump = document.createElement("canvas");
+  cMap.width = cBump.width = 256;
+  cMap.height = cBump.height = 256;
+  const ctx = cMap.getContext("2d");
+  const btx = cBump.getContext("2d");
+
+  ctx.fillStyle = hexColor;
+  ctx.fillRect(0, 0, 256, 256);
+  btx.fillStyle = "#808080";
+  btx.fillRect(0, 0, 256, 256);
+
+  if (covVisual === "poly_cell") {
+    for (let y = 0; y < 256; y += 6) {
+      ctx.fillStyle = "rgba(255,255,255,0.24)";
+      ctx.fillRect(0, y, 256, 1.5);
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      ctx.fillRect(0, y + 2, 256, 1);
+      btx.fillStyle = "#b8b8b8";
+      btx.fillRect(0, y, 256, 2);
+    }
+  } else if (covVisual === "prof") {
+    const waves = 4, step = 256 / waves;
+    for (let w = 0; w < waves; w++) {
+      const y0 = w * step;
+      const g1 = ctx.createLinearGradient(0, y0, 0, y0 + step);
+      g1.addColorStop(0.00, "rgba(0,0,0,0.20)");
+      g1.addColorStop(0.18, "rgba(0,0,0,0.14)");
+      g1.addColorStop(0.28, "rgba(255,255,255,0.24)");
+      g1.addColorStop(0.56, "rgba(255,255,255,0.10)");
+      g1.addColorStop(0.68, "rgba(0,0,0,0.28)");
+      g1.addColorStop(1.00, "rgba(0,0,0,0.20)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, y0, 256, step);
+
+      const b1 = btx.createLinearGradient(0, y0, 0, y0 + step);
+      b1.addColorStop(0.00, "#2a2a2a");
+      b1.addColorStop(0.20, "#2a2a2a");
+      b1.addColorStop(0.30, "#f2f2f2");
+      b1.addColorStop(0.60, "#f2f2f2");
+      b1.addColorStop(0.70, "#2a2a2a");
+      b1.addColorStop(1.00, "#2a2a2a");
+      btx.fillStyle = b1;
+      btx.fillRect(0, y0, 256, step);
+    }
+  } else if (covVisual === "tile") {
+    const waves = 4, stepY = 256 / waves;
+    for (let w = 0; w < waves; w++) {
+      const y0 = w * stepY;
+      const gWave = ctx.createLinearGradient(0, y0, 0, y0 + stepY);
+      gWave.addColorStop(0.0, "rgba(0,0,0,0.26)");
+      gWave.addColorStop(0.42, "rgba(255,255,255,0.22)");
+      gWave.addColorStop(0.72, "rgba(0,0,0,0.12)");
+      gWave.addColorStop(1.0, "rgba(0,0,0,0.26)");
+      ctx.fillStyle = gWave;
+      ctx.fillRect(0, y0, 256, stepY);
+
+      const bWave = btx.createLinearGradient(0, y0, 0, y0 + stepY);
+      bWave.addColorStop(0.0, "#303030");
+      bWave.addColorStop(0.45, "#ececec");
+      bWave.addColorStop(1.0, "#303030");
+      btx.fillStyle = bWave;
+      btx.fillRect(0, y0, 256, stepY);
+    }
+    const rows = 2, stepX = 256 / rows;
+    for (let r = 0; r < rows; r++) {
+      const x0 = r * stepX;
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.fillRect(x0, 0, 11, 256);
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fillRect(x0 + 11, 0, 8, 256);
+      btx.fillStyle = "#101010";
+      btx.fillRect(x0, 0, 12, 256);
+      btx.fillStyle = "#ffffff";
+      btx.fillRect(x0 + 12, 0, 10, 256);
+    }
+  } else if (covVisual === "poly_mono") {
+    const g = ctx.createLinearGradient(0, 0, 256, 256);
+    g.addColorStop(0, "rgba(255,255,255,0.16)");
+    g.addColorStop(0.5, "rgba(255,255,255,0.02)");
+    g.addColorStop(1, "rgba(255,255,255,0.14)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+
+  const map = new THREE.CanvasTexture(cMap);
+  const bump = new THREE.CanvasTexture(cBump);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  if (renderer) {
+    const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    map.anisotropy = bump.anisotropy = aniso;
+  }
+  texCache[key] = { map, bump };
+  return texCache[key];
+}
+
+function makeRoofMaterial(covVisual, roofCol, repeatS, repeatZ) {
+  const hex = (roofCol && roofCol.hex) || "#7c5838";
+  const { map, bump } = getCoverageTextures(covVisual, hex);
+  const mMap = map.clone();
+  const mBump = bump.clone();
+  mMap.needsUpdate = true;
+  mBump.needsUpdate = true;
+  mMap.repeat.set(repeatS, repeatZ);
+  mBump.repeat.set(repeatS, repeatZ);
+
+  if (covVisual === "poly_mono") {
+    return new THREE.MeshPhysicalMaterial({
+      color: hex,
+      map: mMap,
+      transparent: true,
+      opacity: (roofCol && roofCol.opacity) || 0.35,
+      roughness: 0.05,
+      metalness: 0.08,
+      reflectivity: 0.95,
+      side: THREE.DoubleSide
+    });
+  }
+  if (covVisual === "poly_cell") {
+    return new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: mMap,
+      bumpMap: mBump,
+      bumpScale: 0.008,
+      transparent: true,
+      opacity: (roofCol && roofCol.opacity) || 0.56,
+      roughness: 0.28,
+      metalness: 0.04,
+      side: THREE.DoubleSide
+    });
+  }
+  return new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: mMap,
+    bumpMap: mBump,
+    bumpScale: covVisual === "tile" ? 0.032 : 0.024,
+    roughness: covVisual === "tile" ? 0.34 : 0.40,
+    metalness: covVisual === "tile" ? 0.42 : 0.48,
+    side: THREE.DoubleSide
+  });
+}
+
+function init3D() {
+  if (typeof THREE === "undefined") {
+    document.getElementById("stageBadge").innerHTML = "<b>Не удалось загрузить 3D-движок</b><span>Проверьте подключение к интернету</span>";
+    return;
+  }
+  const canvas = document.getElementById("canvas3d");
+  const wrap = document.getElementById("stageWrap");
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeef2f7);
+
+  camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 140);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.72);
+  hemi.position.set(0, 20, 0);
+  scene.add(hemi);
+
+  const sun = new THREE.DirectionalLight(0xfffdf5, 0.92);
+  sun.position.set(12, 19, 13);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 2048;
+  sun.shadow.mapSize.height = 2048;
+  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+  sun.shadow.bias = -0.0005;
+  scene.add(sun);
+
+  const fill = new THREE.DirectionalLight(0xdbeafe, 0.32);
+  fill.position.set(-10, 8, -10);
+  scene.add(fill);
+
+  envGroup = new THREE.Group();
+  modelGroup = new THREE.Group();
+  scene.add(envGroup);
+  scene.add(modelGroup);
+
+  buildEnvironment();
+  bindCameraEvents(canvas);
+  window.addEventListener("resize", onResize);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => onResize()).observe(wrap);
+  }
+  animate();
+}
+
+function buildEnvironment() {
+  clearGroup(envGroup);
+  const isSite = viewOpts.backdrop === "site";
+  scene.background = new THREE.Color(isSite ? 0xcbe4f9 : 0xeef2f7);
+
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: isSite ? 0x6f9e59 : 0xe2e8f0,
+    roughness: 0.95
+  });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  envGroup.add(ground);
+
+  if (!isSite) {
+    const grid = new THREE.GridHelper(32, 32, 0xcbd5e1, 0xd8e0ea);
+    grid.position.y = 0.004;
+    envGroup.add(grid);
+  } else {
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(12, 0.04, 14),
+      new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: 0.9 })
+    );
+    pad.position.y = 0.02;
+    pad.receiveShadow = true;
+    envGroup.add(pad);
+  }
+}
+
+function clearGroup(grp) {
+  while (grp.children.length) {
+    const obj = grp.children[0];
+    grp.remove(obj);
+    obj.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach(m => {
+          if (m.map && !Object.values(texCache).some(c => c.map === m.map)) m.map.dispose();
+          if (m.bumpMap && !Object.values(texCache).some(c => c.bump === m.bumpMap)) m.bumpMap.dispose();
+          m.dispose();
+        });
+      }
+    });
+  }
+}
+
+function addTube(parent, p1, p2, thickX, mat, thickZ = thickX) {
+  const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
+  const dir = new THREE.Vector3().subVectors(v2, v1);
+  const len = dir.length();
+  if (len < 0.002) return;
+  const geo = new THREE.BoxGeometry(thickX, len, thickZ);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(v1).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.castShadow = true;
+  parent.add(mesh);
+}
+
+function addContinuousBeam(parent, pts2D, zCenter, wZ, offIn, offOut, mat) {
+  const n = pts2D.length;
+  if (n < 2) return;
+
+  const normals = [];
+  for (let i = 0; i < n; i++) {
+    let nx = 0, ny = 0;
+    if (i > 0) {
+      const dx = pts2D[i].x - pts2D[i - 1].x, dy = pts2D[i].y - pts2D[i - 1].y;
+      const len = Math.hypot(dx, dy) || 1;
+      nx += -dy / len; ny += dx / len;
+    }
+    if (i < n - 1) {
+      const dx = pts2D[i + 1].x - pts2D[i].x, dy = pts2D[i + 1].y - pts2D[i].y;
+      const len = Math.hypot(dx, dy) || 1;
+      nx += -dy / len; ny += dx / len;
+    }
+    const nlen = Math.hypot(nx, ny) || 1;
+    let miter = 1.0;
+    if (i > 0 && i < n - 1) {
+      const dx1 = pts2D[i].x - pts2D[i - 1].x, dy1 = pts2D[i].y - pts2D[i - 1].y;
+      const l1 = Math.hypot(dx1, dy1) || 1;
+      const dot = (-dy1 / l1) * (nx / nlen) + (dx1 / l1) * (ny / nlen);
+      miter = Math.min(1.5, 1 / Math.max(0.55, dot));
+    }
+    normals.push({ x: (nx / nlen) * miter, y: (ny / nlen) * miter });
+  }
+
+  const z0 = zCenter - wZ / 2, z1 = zCenter + wZ / 2;
+  const pos = [];
+  const pushQuad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+
+  for (let i = 0; i < n - 1; i++) {
+    const pA = pts2D[i], pB = pts2D[i + 1], nA = normals[i], nB = normals[i + 1];
+    const iA0 = [pA.x + nA.x * offIn,  pA.y + nA.y * offIn,  z0];
+    const oA0 = [pA.x + nA.x * offOut, pA.y + nA.y * offOut, z0];
+    const oA1 = [pA.x + nA.x * offOut, pA.y + nA.y * offOut, z1];
+    const iA1 = [pA.x + nA.x * offIn,  pA.y + nA.y * offIn,  z1];
+    const iB0 = [pB.x + nB.x * offIn,  pB.y + nB.y * offIn,  z0];
+    const oB0 = [pB.x + nB.x * offOut, pB.y + nB.y * offOut, z0];
+    const oB1 = [pB.x + nB.x * offOut, pB.y + nB.y * offOut, z1];
+    const iB1 = [pB.x + nB.x * offIn,  pB.y + nB.y * offIn,  z1];
+    pushQuad(oA0, oA1, oB1, oB0);
+    pushQuad(iA0, iB0, iB1, iA1);
+    pushQuad(iA1, iB1, oB1, oA1);
+    pushQuad(iA0, oA0, oB0, iB0);
+  }
+
+  const s0 = pts2D[0], ns0 = normals[0];
+  pushQuad(
+    [s0.x + ns0.x * offIn,  s0.y + ns0.y * offIn,  z0],
+    [s0.x + ns0.x * offIn,  s0.y + ns0.y * offIn,  z1],
+    [s0.x + ns0.x * offOut, s0.y + ns0.y * offOut, z1],
+    [s0.x + ns0.x * offOut, s0.y + ns0.y * offOut, z0]
+  );
+  const s1 = pts2D[n - 1], ns1 = normals[n - 1];
+  pushQuad(
+    [s1.x + ns1.x * offOut, s1.y + ns1.y * offOut, z0],
+    [s1.x + ns1.x * offOut, s1.y + ns1.y * offOut, z1],
+    [s1.x + ns1.x * offIn,  s1.y + ns1.y * offIn,  z1],
+    [s1.x + ns1.x * offIn,  s1.y + ns1.y * offIn,  z0]
+  );
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+}
+
+
+function hasActiveExtraVisual(visName) {
+  return (CFG.canopy.extraServices || []).some(ex => ex.visual === visName && isExtraVisible(ex) && state.extras[ex.id]);
+}
+
+function rebuild3D() {
+  if (!modelGroup) return;
+  clearGroup(modelGroup);
+
+  const s = state;
+  const W = s.width, L = s.length, H = s.height;
+  const isVisor = s.placement === "visor";
+  const isWall = s.placement === "wall" || isVisor;
+
+  const metalObj = CFG.canopy.metalColors.find(x => x.id === s.metalColor) || CFG.canopy.metalColors[0];
+  const metalHex = (metalObj && metalObj.hex) || "#3d2b27";
+  const roofCol = CFG.canopy.roofColors.find(x => x.id === s.roofColor) || CFG.canopy.roofColors[0];
+  const covObj = getCovObj(s.coverage);
+  const covVisual = getCovVisual(covObj);
+  const foundObj = CFG.canopy.foundations.find(x => x.id === s.foundation) || CFG.canopy.foundations[0];
+  const foundVisual = (foundObj && (foundObj.visual || foundObj.id)) || "none";
+
+  const metalMat = new THREE.MeshStandardMaterial({ color: metalHex, metalness: 0.48, roughness: 0.42 });
+  const showRoof = !viewOpts.bare && covVisual !== "none";
+
+  if (isWall) {
+    const wallW = Math.max(L + 2.4, 4.4);
+    const wallH = Math.max(H + 1.8, 3.8);
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, wallH, wallW),
+      new THREE.MeshStandardMaterial({ color: 0xe9e1d5, roughness: 0.9 })
+    );
+    wall.position.set(-W / 2 - 0.18, wallH / 2, 0);
+    wall.receiveShadow = true;
+    modelGroup.add(wall);
+
+    if (isVisor) {
+      const doorFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 2.12, 1.06),
+        new THREE.MeshStandardMaterial({ color: 0x372822, roughness: 0.65 })
+      );
+      doorFrame.position.set(-W / 2 + 0.02, 1.22, 0);
+      modelGroup.add(doorFrame);
+
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 2.02, 0.92),
+        new THREE.MeshStandardMaterial({ color: 0x5c4338, roughness: 0.55 })
+      );
+      door.position.set(-W / 2 + 0.03, 1.20, 0);
+      modelGroup.add(door);
+
+      const porch = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(W, 1.05), 0.18, Math.max(L * 0.92, 1.35)),
+        new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.85 })
+      );
+      porch.position.set(-W / 2 + Math.max(W, 1.05) / 2, 0.09, 0);
+      porch.receiveShadow = true;
+      modelGroup.add(porch);
+    }
+  }
+
+  const trussDepth = isVisor ? 0.0 : 0.24;
+  const rise = s.roofType === "hitech" ? 0.06 : Math.min(1.35, Math.max(isVisor ? 0.24 : 0.34, W * 0.18));
+  const baseRoofH = H + trussDepth;
+
+  function roofY(x) {
+    if (s.roofType === "arch")     { const u = x / (W / 2); return baseRoofH + rise * (1 - u * u); }
+    if (s.roofType === "semiarch") { const u = (x + W / 2) / W; return baseRoofH + rise * (1 - u * u); }
+    if (s.roofType === "mono")     { const u = (x + W / 2) / W; return baseRoofH + rise * (1 - u); }
+    if (s.roofType === "gable")    { return baseRoofH + rise * (1 - Math.abs(x) / (W / 2)); }
+    if (s.roofType === "hitech")   { const u = (x + W / 2) / W; return H + 0.26 + rise * (1 - u); }
+    return baseRoofH;
+  }
+
+  function roofNormal(x) {
+    const eps = 0.002;
+    const dy = roofY(x + eps) - roofY(x - eps);
+    const dx = 2 * eps;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: -dy / len, y: dx / len };
+  }
+
+  const postsPerRow = Math.max(2, Math.ceil(L / 2.5) + 1);
+  const zPosts = Array.from({ length: postsPerRow }, (_, i) => -L / 2 + 0.14 + (i / (postsPerRow - 1)) * (L - 0.28));
+
+  if (isVisor) {
+    const brCount = L > 2.2 ? 3 : 2;
+    const brZs = Array.from({ length: brCount }, (_, i) => -L / 2 + 0.08 + (i / (brCount - 1)) * (L - 0.16));
+    const yWallTop = (s.roofType === "hitech" || s.roofType === "hip") ? H : (roofY(-W / 2) - 0.02);
+    const xAttach = -W / 2 + W * 0.72;
+    const yAttach = (s.roofType === "hitech" || s.roofType === "hip") ? H : (roofY(xAttach) - 0.032);
+    const yWallBot = Math.min(yWallTop - Math.min(0.55, W * 0.45), yAttach - 0.28);
+
+    brZs.forEach(z => {
+      addTube(modelGroup, [-W / 2 + 0.02, yWallBot, z], [-W / 2 + 0.02, yWallTop, z], 0.036, metalMat);
+      addTube(modelGroup, [-W / 2 + 0.02, yWallBot + 0.03, z], [xAttach, yAttach, z], 0.030, metalMat);
+      const xMid = -W / 2 + W * 0.36;
+      const yDiag = (yWallBot + 0.03) + 0.5 * (yAttach - (yWallBot + 0.03));
+      const yTopMid = (s.roofType === "hitech" || s.roofType === "hip") ? H : (roofY(xMid) - 0.028);
+      addTube(modelGroup, [xMid, yDiag, z], [xMid, yTopMid, z], 0.022, metalMat);
+    });
+    addTube(modelGroup, [-W / 2 + 0.02, yWallTop - 0.01, -L / 2 + 0.06], [-W / 2 + 0.02, yWallTop - 0.01, L / 2 - 0.06], 0.034, metalMat);
+  } else {
+    const xRows = s.placement === "wall" ? [W / 2 - 0.12] : [-W / 2 + 0.12, W / 2 - 0.12];
+    const foundMat = new THREE.MeshStandardMaterial({ color: foundVisual === "screw" ? 0x334155 : 0x9ca3af, roughness: 0.85 });
+
+    xRows.forEach(x => {
+      addTube(modelGroup, [x, H - 0.04, -L / 2], [x, H - 0.04, L / 2], 0.08, metalMat, 0.08);
+      zPosts.forEach(z => {
+        const postH = H - 0.08;
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, postH, 0.08), metalMat);
+        post.position.set(x, postH / 2, z);
+        post.castShadow = true;
+        modelGroup.add(post);
+
+        if (foundVisual === "concrete") {
+          const blk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 16), foundMat);
+          blk.position.set(x, 0.06, z);
+          modelGroup.add(blk);
+        } else if (foundVisual === "screw") {
+          const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 16), foundMat);
+          pil.position.set(x, 0.08, z);
+          modelGroup.add(pil);
+        } else if (foundVisual === "anchor") {
+          const plt = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.22), metalMat);
+          plt.position.set(x, 0.01, z);
+          modelGroup.add(plt);
+        }
+      });
+    });
+
+    if (s.placement === "wall") {
+      const wallBeamY = (s.roofType === "mono" || s.roofType === "semiarch") ? H + rise - 0.04 : H - 0.04;
+      addTube(modelGroup, [-W / 2 + 0.04, wallBeamY, -L / 2], [-W / 2 + 0.04, wallBeamY, L / 2], 0.075, metalMat);
+    }
+  }
+
+  const trussCount = isVisor ? (L > 2.2 ? 3 : 2) : Math.max(2, Math.ceil(L / 1.2) + 1);
+  const ovL = isWall ? 0.0 : 0.16, ovR = 0.16, ovZ = isVisor ? 0.08 : 0.16;
+
+  if (s.roofType === "hitech") {
+    const fH = 0.36;
+    const friezeMat = new THREE.MeshStandardMaterial({ color: metalHex, roughness: 0.34, metalness: 0.52 });
+    const f1 = new THREE.Mesh(new THREE.BoxGeometry(W + 0.16, fH, 0.05), friezeMat);
+    f1.position.set(0, H + fH / 2, -L / 2 - 0.025); f1.castShadow = true; modelGroup.add(f1);
+    const f2 = f1.clone(); f2.position.z = L / 2 + 0.025; modelGroup.add(f2);
+    const f3 = new THREE.Mesh(new THREE.BoxGeometry(0.05, fH, L + 0.10), friezeMat);
+    f3.position.set(-W / 2 - 0.055, H + fH / 2, 0); f3.castShadow = true; modelGroup.add(f3);
+    const f4 = f3.clone(); f4.position.x = W / 2 + 0.055; modelGroup.add(f4);
+
+    for (let i = 0; i < trussCount; i++) {
+      const z = -L / 2 + (i / (trussCount - 1)) * L;
+      addTube(modelGroup, [-W / 2, H + 0.14, z], [W / 2, H + 0.14, z], 0.055, metalMat);
+    }
+    if (showRoof) {
+      const roofMat = makeRoofMaterial(covVisual, roofCol, Math.max(1, W / 0.8), Math.max(1, L / 0.8));
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.045, L), roofMat);
+      slab.position.set(0, H + fH - 0.05, 0);
+      slab.castShadow = true;
+      modelGroup.add(slab);
+    }
+  } else if (s.roofType === "hip") {
+    const ridgeInset = Math.min(L * 0.28, W * 0.44);
+    const rZ1 = -L / 2 + ridgeInset, rZ2 = L / 2 - ridgeInset;
+    const topY = H + rise + 0.18, eaveY = H + 0.02;
+
+    addTube(modelGroup, [-W / 2, eaveY, -L / 2], [W / 2, eaveY, -L / 2], 0.065, metalMat);
+    addTube(modelGroup, [-W / 2, eaveY,  L / 2], [W / 2, eaveY,  L / 2], 0.065, metalMat);
+    addTube(modelGroup, [-W / 2, eaveY, -L / 2], [-W / 2, eaveY,  L / 2], 0.065, metalMat);
+    addTube(modelGroup, [ W / 2, eaveY, -L / 2], [ W / 2, eaveY,  L / 2], 0.065, metalMat);
+    addTube(modelGroup, [0, topY, rZ1], [0, topY, rZ2], 0.055, metalMat);
+    [[-W/2, -L/2, rZ1], [W/2, -L/2, rZ1], [-W/2, L/2, rZ2], [W/2, L/2, rZ2]].forEach(([x, z, rz]) => {
+      addTube(modelGroup, [x, eaveY, z], [0, topY, rz], 0.05, metalMat);
+    });
+    for (let i = 1; i <= 3; i++) {
+      const z = rZ1 + (i / 4) * (rZ2 - rZ1);
+      addTube(modelGroup, [-W / 2, eaveY, z], [0, topY, z], 0.04, metalMat);
+      addTube(modelGroup, [ W / 2, eaveY, z], [0, topY, z], 0.04, metalMat);
+    }
+
+    if (showRoof) {
+      const yLift = 0.055, ov = 0.15;
+      const roofMat = makeRoofMaterial(covVisual, roofCol, 1, 1);
+      function addHipSlope(quadPts, repeatU, repeatV) {
+        const p = quadPts.map(v => [v[0], v[1] + yLift, v[2]]);
+        const pos = p.length === 4
+          ? [...p[0], ...p[1], ...p[2], ...p[0], ...p[2], ...p[3]]
+          : [...p[0], ...p[1], ...p[2]];
+        const uvs = p.length === 4
+          ? [0, 0, 0, repeatV, repeatU, repeatV * 0.72, 0, 0, repeatU, repeatV * 0.72, repeatU, repeatV * 0.28]
+          : [0, 0, 0, repeatV, repeatU, repeatV * 0.5];
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.computeVertexNormals();
+        const m = new THREE.Mesh(geo, roofMat);
+        m.castShadow = true;
+        modelGroup.add(m);
+      }
+      const slopeLen = Math.hypot(W / 2 + ov, topY - eaveY);
+      const uRep = Math.max(1, slopeLen / 0.75), vRep = Math.max(1, (L + ov * 2) / 0.75), vEnd = Math.max(1, (W + ov * 2) / 0.75);
+      addHipSlope([[-W/2 - ov, eaveY - 0.05, -L/2 - ov], [-W/2 - ov, eaveY - 0.05, L/2 + ov], [0, topY, rZ2], [0, topY, rZ1]], uRep, vRep);
+      addHipSlope([[ W/2 + ov, eaveY - 0.05,  L/2 + ov], [ W/2 + ov, eaveY - 0.05, -L/2 - ov], [0, topY, rZ1], [0, topY, rZ2]], uRep, vRep);
+      addHipSlope([[-W/2 - ov, eaveY - 0.05,  L/2 + ov], [ W/2 + ov, eaveY - 0.05,  L/2 + ov], [0, topY, rZ2]], uRep, vEnd);
+      addHipSlope([[ W/2 + ov, eaveY - 0.05, -L/2 - ov], [-W/2 - ov, eaveY - 0.05, -L/2 - ov], [0, topY, rZ1]], uRep, vEnd);
+    }
+  } else {
+    const curveSegs = 40, xStart = -W / 2, xEnd = W / 2;
+    const topPts = [], botPts = [];
+    for (let j = 0; j <= curveSegs; j++) {
+      const x = xStart + (j / curveSegs) * (xEnd - xStart);
+      topPts.push({ x, y: roofY(x) });
+      botPts.push({ x, y: roofY(x) - trussDepth });
+    }
+
+    for (let i = 0; i < trussCount; i++) {
+      const z = isVisor ? (-L / 2 + 0.08 + (i / (trussCount - 1)) * (L - 0.16)) : (-L / 2 + (i / (trussCount - 1)) * L);
+      addContinuousBeam(modelGroup, topPts, z, 0.04, -0.036, 0.0, metalMat);
+      if (!isVisor) {
+        addContinuousBeam(modelGroup, botPts, z, 0.036, -0.032, 0.0, metalMat);
+        addTube(modelGroup, [xStart + 0.02, botPts[0].y, z], [xStart + 0.02, topPts[0].y - 0.02, z], 0.03, metalMat);
+        addTube(modelGroup, [xEnd - 0.02, botPts[curveSegs].y, z], [xEnd - 0.02, topPts[curveSegs].y - 0.02, z], 0.03, metalMat);
+        const webSteps = Math.max(6, Math.round(W * 2.5));
+        for (let k = 0; k < webSteps; k++) {
+          const x1 = xStart + (k / webSteps) * W, x2 = xStart + ((k + 1) / webSteps) * W;
+          const pA = k % 2 === 0 ? [x1, roofY(x1) - trussDepth, z] : [x1, roofY(x1) - 0.02, z];
+          const pB = k % 2 === 0 ? [x2, roofY(x2) - 0.02, z] : [x2, roofY(x2) - trussDepth, z];
+          addTube(modelGroup, pA, pB, 0.022, metalMat);
+        }
+      }
+    }
+
+    const purlinCount = Math.max(isVisor ? 3 : 5, Math.round(W * 1.8));
+    for (let k = 0; k <= purlinCount; k++) {
+      const x = xStart + (k / purlinCount) * W;
+      const y = roofY(x), n = roofNormal(x);
+      const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.028, L + (isVisor ? 0.04 : 0.14)), metalMat);
+      purlin.position.set(x + n.x * 0.016, y + n.y * 0.016, 0);
+      purlin.rotation.z = Math.atan2(n.y, n.x) - Math.PI / 2;
+      purlin.castShadow = true;
+      modelGroup.add(purlin);
+    }
+
+    if (showRoof) {
+      buildCanopyRoofMesh({
+        covVisual, roofCol,
+        xMin: -W / 2 - ovL, xMax: W / 2 + ovR,
+        zMin: -L / 2 - ovZ, zMax: L / 2 + ovZ,
+        roofY, roofNormal, baseOffset: 0.038
+      });
+    }
+  }
+
+  if (hasActiveExtraVisual("gutter") && covVisual !== "none") {
+    const gutMat = new THREE.MeshStandardMaterial({ color: (roofCol && roofCol.hex) || "#4a322c", roughness: 0.35, metalness: 0.35 });
+    const sides = (s.roofType === "mono" || s.roofType === "semiarch" || s.roofType === "hitech" || isWall)
+      ? [W / 2 + ovR + 0.04]
+      : [-W / 2 - ovL - 0.04, W / 2 + ovR + 0.04];
+    sides.forEach(x => {
+      const yGut = s.roofType === "hitech" ? H + 0.06 : roofY(Math.min(W/2 + ovR, Math.max(-W/2 - ovL, x))) - 0.02;
+      addTube(modelGroup, [x, yGut, -L / 2 - ovZ], [x, yGut, L / 2 + ovZ], 0.075, gutMat);
+      if (!isVisor) addTube(modelGroup, [x, yGut, L / 2], [x, 0.2, L / 2], 0.055, gutMat);
+    });
+  }
+
+  if (hasActiveExtraVisual("snowGuard") && covVisual !== "none" && s.roofType !== "hitech" && s.roofType !== "hip") {
+    const snMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 });
+    const xs = (s.roofType === "mono" || s.roofType === "semiarch" || isWall) ? [W * 0.38] : [-W * 0.38, W * 0.38];
+    xs.forEach(x => {
+      const y = roofY(x), n = roofNormal(x);
+      addTube(modelGroup, [x + n.x * 0.11, y + n.y * 0.11, -L / 2], [x + n.x * 0.11, y + n.y * 0.11, L / 2], 0.03, snMat);
+      addTube(modelGroup, [x + n.x * 0.17, y + n.y * 0.17, -L / 2], [x + n.x * 0.17, y + n.y * 0.17, L / 2], 0.03, snMat);
+    });
+  }
+}
+
+function buildCanopyRoofMesh({ covVisual, roofCol, xMin, xMax, zMin, zMax, roofY, roofNormal, baseOffset }) {
+  const isTile = covVisual === "tile", isProf = covVisual === "prof";
+  const isPoly = covVisual === "poly_cell" || covVisual === "poly_mono";
+
+  const segsX = isTile ? 72 : 44;
+  const totalLenZ = zMax - zMin;
+  let segsZ = 2;
+  if (isProf) segsZ = Math.min(260, Math.max(48, Math.round(totalLenZ / 0.045)));
+  else if (isTile) segsZ = Math.min(240, Math.max(48, Math.round(totalLenZ / 0.048)));
+
+  const profile = [];
+  let arcLen = 0;
+  for (let i = 0; i <= segsX; i++) {
+    const x = xMin + (i / segsX) * (xMax - xMin);
+    const y = roofY(x);
+    if (i > 0) arcLen += Math.hypot(x - profile[i - 1].x, y - profile[i - 1].y);
+    const n = roofNormal(x);
+    profile.push({ x, y, nx: n.x, ny: n.y, s: arcLen });
+  }
+
+  function reliefHeight(s, z) {
+    if (isProf) {
+      const pitch = 0.20;
+      const p = (((z - zMin) % pitch) + pitch) % pitch / pitch;
+      let h = 0;
+      if (p < 0.22) h = 0;
+      else if (p < 0.34) h = (p - 0.22) / 0.12;
+      else if (p < 0.66) h = 1;
+      else if (p < 0.78) h = 1 - (p - 0.66) / 0.12;
+      return h * 0.024;
+    }
+    if (isTile) {
+      const wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * (z - zMin)) / 0.185);
+      const sp = (s % 0.35) / 0.35;
+      const step = sp < 0.12 ? (sp / 0.12) * 0.015 : 0.015 * (1 - (sp - 0.12) * 0.35);
+      return wave * 0.020 + step;
+    }
+    return 0;
+  }
+
+  const positions = [], uvs = [], indices = [];
+  for (let i = 0; i <= segsX; i++) {
+    const p = profile[i];
+    for (let j = 0; j <= segsZ; j++) {
+      const z = zMin + (j / segsZ) * totalLenZ;
+      const off = baseOffset + reliefHeight(p.s, z);
+      positions.push(p.x + p.nx * off, p.y + p.ny * off, z);
+      uvs.push(p.s / 0.70, (z - zMin) / 0.74);
+    }
+  }
+
+  const stride = segsZ + 1;
+  for (let i = 0; i < segsX; i++) {
+    for (let j = 0; j < segsZ; j++) {
+      const a = i * stride + j, b = a + 1, c = (i + 1) * stride + j, d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const mesh = new THREE.Mesh(geo, makeRoofMaterial(covVisual, roofCol, 1, 1));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  modelGroup.add(mesh);
+
+  if (isPoly) {
+    const stripMat = new THREE.MeshStandardMaterial({
+      color: covVisual === "poly_mono" ? 0xcbd5e1 : ((roofCol && roofCol.hex) || "#7c5838"),
+      metalness: covVisual === "poly_mono" ? 0.65 : 0.2,
+      roughness: 0.35
+    });
+    const curvePts = profile.map(p => ({ x: p.x, y: p.y }));
+    const sheets = Math.max(1, Math.round(totalLenZ / 2.1));
+    for (let k = 0; k <= sheets; k++) {
+      addContinuousBeam(modelGroup, curvePts, zMin + (k / sheets) * totalLenZ, 0.036, baseOffset - 0.002, baseOffset + 0.012, stripMat);
+    }
+  }
+}
+
+function updateCamera() {
+  if (!camera) return;
+  const r = camSph.radius, sinPhi = Math.sin(camSph.phi);
+  camera.position.set(
+    r * sinPhi * Math.sin(camSph.theta),
+    camSph.targetY + r * Math.cos(camSph.phi),
+    r * sinPhi * Math.cos(camSph.theta)
+  );
+  camera.lookAt(0, camSph.targetY, 0);
+}
+
+function bindCameraEvents(canvas) {
+  const pointers = new Map();
+  let lastPinchDist = null;
+  const getPinchDist = () => {
+    const pts = Array.from(pointers.values());
+    return pts.length < 2 ? null : Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  };
+
+  canvas.addEventListener("pointerdown", e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    dragState.active = true;
+    if (pointers.size === 1) { dragState.x = e.clientX; dragState.y = e.clientY; lastPinchDist = null; }
+    else if (pointers.size === 2) { lastPinchDist = getPinchDist(); }
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      const dx = e.clientX - dragState.x, dy = e.clientY - dragState.y;
+      dragState.x = e.clientX; dragState.y = e.clientY;
+      camSph.theta -= dx * 0.008;
+      camSph.phi = Math.min(Math.max(camSph.phi - dy * 0.008, 0.15), 1.48);
+      updateCamera();
+    } else if (pointers.size >= 2) {
+      const dist = getPinchDist();
+      if (dist && lastPinchDist && dist > 10) {
+        camSph.radius = Math.min(Math.max(camSph.radius * (lastPinchDist / dist), 2.2), 34);
+        updateCamera();
+      }
+      lastPinchDist = dist;
+    }
+  });
+
+  function onPointerEnd(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const rest = Array.from(pointers.values())[0];
+      dragState.x = rest.x; dragState.y = rest.y; lastPinchDist = null;
+    } else if (pointers.size === 0) {
+      dragState.active = false; lastPinchDist = null;
+    } else {
+      lastPinchDist = getPinchDist();
+    }
+  }
+  canvas.addEventListener("pointerup", onPointerEnd);
+  canvas.addEventListener("pointercancel", onPointerEnd);
+  canvas.addEventListener("wheel", e => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 1.09 : 0.92); }, { passive: false });
+}
+
+function zoomBy(factor) { camSph.radius = Math.min(Math.max(camSph.radius * factor, 2.2), 34); updateCamera(); }
+function toggleExpand3D() {
+  const wrap = document.getElementById("stageWrap");
+  const btn = document.getElementById("btnExpand3d");
+  const expanded = wrap.classList.toggle("expanded");
+  document.body.style.overflow = expanded ? "hidden" : "";
+  btn.textContent = expanded ? "✕" : "⛶";
+  btn.classList.toggle("active", expanded);
+  onResize();
+}
+function scrollToSummary() {
+  const el = document.getElementById("summaryCol");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const wrap = document.getElementById("stageWrap");
+    if (wrap && wrap.classList.contains("expanded")) toggleExpand3D();
+  }
+});
+function resetCamera() {
+  const isVisor = state.placement === "visor";
+  const maxDim = Math.max(state.width, state.length);
+  camSph = { theta: isVisor ? 0.85 : 0.72, phi: 1.12, radius: Math.max(isVisor ? 4.0 : 7.2, maxDim * 1.42), targetY: isVisor ? 1.65 : 1.25 };
+  updateCamera();
+}
+function toggleBare() { viewOpts.bare = !viewOpts.bare; document.getElementById("btnBare").classList.toggle("active", viewOpts.bare); rebuild3D(); }
+function toggleBackdrop() {
+  viewOpts.backdrop = viewOpts.backdrop === "studio" ? "site" : "studio";
+  const isStudio = viewOpts.backdrop === "studio";
+  document.getElementById("btnBackdrop").innerHTML = isStudio
+    ? '<span class="lbl-full">Фон: Студия</span><span class="lbl-short">Студия</span>'
+    : '<span class="lbl-full">Фон: Участок</span><span class="lbl-short">Участок</span>';
+  buildEnvironment();
+}
+function toggleAutoRotate() { viewOpts.autoRotate = !viewOpts.autoRotate; document.getElementById("btnAutoRot").classList.toggle("active", viewOpts.autoRotate); }
+function downloadPng() {
+  if (!renderer) return;
+  renderer.render(scene, camera);
+  const a = document.createElement("a");
+  a.download = state.placement === "visor" ? "kozyrek-3d.png" : "naves-3d.png";
+  a.href = renderer.domElement.toDataURL("image/png");
+  a.click();
+}
+function onResize() {
+  const wrap = document.getElementById("stageWrap");
+  if (!wrap || !renderer || !wrap.clientWidth || !wrap.clientHeight) return;
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+function animate() {
+  requestAnimationFrame(animate);
+  if (viewOpts.autoRotate && !dragState.active) { camSph.theta += 0.005; updateCamera(); }
+  renderer.render(scene, camera);
+}
+
+let adminTab = "pricing";
+let adminDraft = null;
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openAdminAuth() {
+  document.getElementById("pinInput").value = "";
+  document.getElementById("pinError").style.display = "none";
+  openModal("pinModal");
+  setTimeout(() => document.getElementById("pinInput").focus(), 50);
+}
+
+function checkPin() {
+  const entered = document.getElementById("pinInput").value;
+  if (sha256(entered) === CFG.adminPassHash) {
+    closeModal("pinModal");
+    adminDraft = deepClone(CFG);
+    adminTab = "pricing";
+    document.querySelectorAll(".admin-tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === "pricing"));
+    renderAdminTab();
+    openModal("adminModal");
+  } else {
+    document.getElementById("pinError").style.display = "block";
+  }
+}
+
+function switchAdminTab(tab, btn) {
+  adminTab = tab;
+  document.querySelectorAll(".admin-tabs button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAdminTab();
+}
+
+function adminDeleteItem(path, idx, minKeep) {
+  const arr = path === "deliveryZones" ? adminDraft.services.deliveryZones : adminDraft.canopy[path];
+  if (arr.length <= minKeep) {
+    alert("Должен остаться хотя бы один вариант.");
+    return;
+  }
+  arr.splice(idx, 1);
+  renderAdminTab();
+}
+
+function adminAddDeliveryZone() {
+  adminDraft.services.deliveryZones.push({ id: makeId("zone"), name: "Новая зона доставки", price: 5000, enabled: true });
+  renderAdminTab();
+}
+
+function adminAddExtra() {
+  adminDraft.canopy.extraServices.push({
+    id: makeId("ex"),
+    name: "Новая услуга",
+    sub: "",
+    unit: "fixed",
+    price: 5000,
+    visual: "none",
+    enabled: true
+  });
+  renderAdminTab();
+}
+
+function adminAddCoverage() {
+  adminDraft.canopy.coverages.push({
+    id: makeId("cov"),
+    name: "Новое покрытие",
+    priceSqm: 5500,
+    materialSqm: 1200,
+    visual: "prof",
+    enabled: true
+  });
+  renderAdminTab();
+}
+
+function adminAddFoundation() {
+  adminDraft.canopy.foundations.push({
+    id: makeId("fnd"),
+    name: "Новый фундамент",
+    pricePerPost: 2500,
+    visual: "concrete",
+    enabled: true
+  });
+  renderAdminTab();
+}
+
+function adminAddRoofColor() {
+  const firstCov = adminDraft.canopy.coverages.find(c => (c.visual || c.id) !== "none");
+  adminDraft.canopy.roofColors.push({
+    id: makeId("rc"),
+    name: "Новый цвет",
+    hex: "#3b82f6",
+    opacity: 0.65,
+    forCoverages: firstCov ? [firstCov.id] : ["*"],
+    enabled: true
+  });
+  renderAdminTab();
+}
+
+function adminAddMetalColor() {
+  adminDraft.canopy.metalColors.push({
+    id: makeId("mc"),
+    name: "Новый цвет каркаса",
+    hex: "#2c3e50",
+    enabled: true
+  });
+  renderAdminTab();
+}
+
+function adminToggleColorCov(colorIdx, covId, checked) {
+  const arr = adminDraft.canopy.roofColors[colorIdx].forCoverages || [];
+  const next = arr.filter(x => x !== "*" && x !== covId);
+  if (checked) next.push(covId);
+  adminDraft.canopy.roofColors[colorIdx].forCoverages = next;
+}
+
+function adminUpdatePassword() {
+  const p1 = document.getElementById("newPassInput").value;
+  const p2 = document.getElementById("newPassConfirm").value;
+  const msg = document.getElementById("passMsg");
+  if (!p1 || p1.length < 4) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Пароль должен быть не короче 4 символов.";
+    return;
+  }
+  if (p1 !== p2) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Пароли не совпадают.";
+    return;
+  }
+  adminDraft.adminPassHash = sha256(p1);
+  document.getElementById("newPassInput").value = "";
+  document.getElementById("newPassConfirm").value = "";
+  msg.style.color = "var(--ok)";
+  msg.textContent = "Новый пароль задан! Не забудьте нажать «Сохранить и применить».";
+}
+
+function renderAdminTab() {
+  const el = document.getElementById("adminContent");
+  const d = adminDraft;
+
+  if (adminTab === "pricing") {
+    el.innerHTML = `
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h4>Общие настройки и безопасность</h4>
+          <div class="field"><label class="field-head">Название в шапке</label>
+            <input class="text-input" value="${escHtml(d.companyName)}" oninput="adminDraft.companyName=this.value"></div>
+          <div class="field"><label class="field-head">Плашка под цветами (пусто — скрыть)</label>
+            <input class="text-input" value="${escHtml(d.colorNotice || "")}" oninput="adminDraft.colorNotice=this.value"></div>
+          <label class="toggle-row">
+            <span>Скрыть цены («Цена по запросу»)</span>
+            <input type="checkbox" class="switch" ${d.hidePrices ? "checked" : ""} onchange="adminDraft.hidePrices=this.checked">
+          </label>
+          <label class="toggle-row">
+            <span>Скрыть кнопку админки на сайте<small>Вход по ссылке #admin или 3 клика по «3D»</small></span>
+            <input type="checkbox" class="switch" ${d.hideAdminBtn ? "checked" : ""} onchange="adminDraft.hideAdminBtn=this.checked">
+          </label>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+            <div class="field-head"><b>Смена пароля администратора</b></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+              <input type="password" id="newPassInput" class="text-input" placeholder="Новый пароль">
+              <input type="password" id="newPassConfirm" class="text-input" placeholder="Повторите пароль">
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" onclick="adminUpdatePassword()">Установить пароль</button>
+            <div id="passMsg" style="font-size:12px;margin-top:5px"></div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <h4>Монтаж и доставка</h4>
+            ${d.services.deliveryMode === "zones" ? `<button type="button" class="btn btn-sm btn-soft" onclick="adminAddDeliveryZone()">+ Зона</button>` : ""}
+          </div>
+          <div class="field"><label class="field-head">Способ расчёта монтажа</label>
+            <select class="text-input" onchange="adminDraft.services.installMode=this.value;renderAdminTab()">
+              <option value="percent" ${d.services.installMode==="percent"?"selected":""}>Процент от стоимости (%)</option>
+              <option value="fixed" ${d.services.installMode==="fixed"?"selected":""}>Фиксированная сумма (₽)</option>
+            </select></div>
+          <div class="field"><label class="field-head">${d.services.installMode==="percent"?"Процент монтажа (%)":"Фикс. цена монтажа (₽)"}</label>
+            <input type="number" class="num-input" value="${d.services.installMode==="percent"?d.services.installPercent:d.services.installFixed}"
+              oninput="adminDraft.services[adminDraft.services.installMode==='percent'?'installPercent':'installFixed']=+this.value"></div>
+          <div class="field"><label class="field-head">Способ расчёта доставки</label>
+            <select class="text-input" onchange="adminDraft.services.deliveryMode=this.value;renderAdminTab()">
+              <option value="zones" ${d.services.deliveryMode==="zones"?"selected":""}>По зонам (Город / Область)</option>
+              <option value="km" ${d.services.deliveryMode==="km"?"selected":""}>За километр (база + ₽/км)</option>
+            </select></div>
+          ${d.services.deliveryMode === "zones" ? d.services.deliveryZones.map((z, i) => `
+            <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+              <input type="checkbox" ${z.enabled?"checked":""} onchange="adminDraft.services.deliveryZones[${i}].enabled=this.checked">
+              <input class="text-input" value="${escHtml(z.name)}" oninput="adminDraft.services.deliveryZones[${i}].name=this.value">
+              <input type="number" class="num-input compact" value="${z.price}" oninput="adminDraft.services.deliveryZones[${i}].price=+this.value">
+              <button type="button" class="btn-del" title="Удалить зону" onclick="adminDeleteItem('deliveryZones',${i},1)">×</button>
+            </div>`).join("") : `
+            <div style="display:flex;gap:8px">
+              <div class="field"><label class="field-head">Подача, ₽</label><input type="number" class="num-input" value="${d.services.deliveryBaseKm}" oninput="adminDraft.services.deliveryBaseKm=+this.value"></div>
+              <div class="field"><label class="field-head">За 1 км, ₽</label><input type="number" class="num-input" value="${d.services.deliveryPerKm}" oninput="adminDraft.services.deliveryPerKm=+this.value"></div>
+            </div>`}
+        </div>
+
+        <div class="admin-card wide">
+          <h4>Формула расчёта базовой стоимости</h4>
+          <div class="field">
+            <select class="text-input" onchange="adminDraft.canopy.calcMode=this.value;renderAdminTab()">
+              <option value="area" ${d.canopy.calcMode==="area"?"selected":""}>1. По площади (м² × тариф покрытия × коэф.)</option>
+              <option value="elements" ${d.canopy.calcMode==="elements"?"selected":""}>2. Детально (столбы + п.м. ферм + кровля)</option>
+              <option value="base_step" ${d.canopy.calcMode==="base_step"?"selected":""}>3. База + доплата за каждый доп. м²</option>
+            </select>
+          </div>
+          ${d.canopy.calcMode === "elements" ? `
+            <div class="admin-grid">
+              <div class="field"><label class="field-head">Цена 1 столба, ₽</label><input type="number" class="num-input" value="${d.canopy.elemPostPrice}" oninput="adminDraft.canopy.elemPostPrice=+this.value"></div>
+              <div class="field"><label class="field-head">Цена 1 п.м. каркаса/ферм, ₽</label><input type="number" class="num-input" value="${d.canopy.elemTrussMeter}" oninput="adminDraft.canopy.elemTrussMeter=+this.value"></div>
+              <div class="field"><label class="field-head">Кронштейны козырька, ₽</label><input type="number" class="num-input" value="${d.canopy.elemVisorBracket}" oninput="adminDraft.canopy.elemVisorBracket=+this.value"></div>
+            </div>
+          ` : d.canopy.calcMode === "base_step" ? `
+            <div class="admin-grid">
+              <div class="field"><label class="field-head">Базовая площадь, м²</label><input type="number" class="num-input" value="${d.canopy.baseArea}" oninput="adminDraft.canopy.baseArea=+this.value"></div>
+              <div class="field"><label class="field-head">Цена за базу, ₽</label><input type="number" class="num-input" value="${d.canopy.basePrice}" oninput="adminDraft.canopy.basePrice=+this.value"></div>
+              <div class="field"><label class="field-head">Доплата за 1 м² сверх, ₽</label><input type="number" class="num-input" value="${d.canopy.stepPricePerSqm}" oninput="adminDraft.canopy.stepPricePerSqm=+this.value"></div>
+            </div>
+          ` : `<p style="font-size:12px;color:var(--muted);margin:0">Тарифы за м², доп. услуги и коэффициенты настраиваются во вкладке «Навесы и доп. опции».</p>`}
+        </div>
+      </div>
+    `;
+  } else if (adminTab === "canopy") {
+    const c = d.canopy;
+    el.innerHTML = `
+      <div class="admin-grid">
+        <div class="admin-card wide">
+          <div class="admin-card-head">
+            <h4>Дополнительные услуги (можно добавлять любые свои)</h4>
+            <button type="button" class="btn btn-sm btn-primary" onclick="adminAddExtra()">+ Добавить услугу</button>
+          </div>
+          <div class="table-wrap"><table class="admin-table">
+            <tr><th>Вкл</th><th>Название</th><th>Подпись (необяз.)</th><th>Как считать</th><th>Цена</th><th></th></tr>
+            ${(c.extraServices || []).map((ex, i) => `<tr>
+              <td><input type="checkbox" ${ex.enabled!==false?"checked":""} onchange="adminDraft.canopy.extraServices[${i}].enabled=this.checked"></td>
+              <td><input type="text" style="width:155px" value="${escHtml(ex.name)}" oninput="adminDraft.canopy.extraServices[${i}].name=this.value"></td>
+              <td><input type="text" style="width:155px" value="${escHtml(ex.sub||"")}" placeholder="описание" oninput="adminDraft.canopy.extraServices[${i}].sub=this.value"></td>
+              <td><select onchange="adminDraft.canopy.extraServices[${i}].unit=this.value">
+                ${Object.entries(EXTRA_UNITS).map(([k, lbl]) => `<option value="${k}" ${ex.unit===k?"selected":""}>${lbl}</option>`).join("")}
+              </select></td>
+              <td><input type="number" value="${ex.price}" oninput="adminDraft.canopy.extraServices[${i}].price=+this.value"></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('extraServices',${i},0)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card wide">
+          <div class="admin-card-head">
+            <h4>Покрытия (тариф за м² и вид в 3D)</h4>
+            <button type="button" class="btn btn-sm btn-soft" onclick="adminAddCoverage()">+ Добавить покрытие</button>
+          </div>
+          <div class="table-wrap"><table class="admin-table">
+            <tr><th>Вкл</th><th>Название</th><th>₽/м²</th><th>Мат. ₽/м²</th><th>Вид в 3D</th><th></th></tr>
+            ${c.coverages.map((x, i) => `<tr>
+              <td><input type="checkbox" ${x.enabled!==false?"checked":""} onchange="adminDraft.canopy.coverages[${i}].enabled=this.checked"></td>
+              <td><input type="text" style="width:190px" value="${escHtml(x.name)}" oninput="adminDraft.canopy.coverages[${i}].name=this.value"></td>
+              <td><input type="number" value="${x.priceSqm}" oninput="adminDraft.canopy.coverages[${i}].priceSqm=+this.value"></td>
+              <td><input type="number" value="${x.materialSqm}" oninput="adminDraft.canopy.coverages[${i}].materialSqm=+this.value"></td>
+              <td><select onchange="adminDraft.canopy.coverages[${i}].visual=this.value">
+                <option value="poly_cell" ${(x.visual||x.id)==="poly_cell"?"selected":""}>Сотовый ПК</option>
+                <option value="poly_mono" ${(x.visual||x.id)==="poly_mono"?"selected":""}>Монолитный ПК</option>
+                <option value="prof" ${(x.visual||x.id)==="prof"?"selected":""}>Профнастил</option>
+                <option value="tile" ${(x.visual||x.id)==="tile"?"selected":""}>Металлочерепица</option>
+                <option value="none" ${(x.visual||x.id)==="none"?"selected":""}>Без покрытия</option>
+              </select></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('coverages',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card wide">
+          <div class="admin-card-head">
+            <h4>Фундамент</h4>
+            <button type="button" class="btn btn-sm btn-soft" onclick="adminAddFoundation()">+ Добавить фундамент</button>
+          </div>
+          <div class="table-wrap"><table class="admin-table">
+            <tr><th>Вкл</th><th>Название</th><th>₽ / столб</th><th>Вид в 3D</th><th></th></tr>
+            ${c.foundations.map((f, i) => `<tr>
+              <td><input type="checkbox" ${f.enabled!==false?"checked":""} onchange="adminDraft.canopy.foundations[${i}].enabled=this.checked"></td>
+              <td><input type="text" style="width:190px" value="${escHtml(f.name)}" oninput="adminDraft.canopy.foundations[${i}].name=this.value"></td>
+              <td><input type="number" value="${f.pricePerPost}" oninput="adminDraft.canopy.foundations[${i}].pricePerPost=+this.value"></td>
+              <td><select onchange="adminDraft.canopy.foundations[${i}].visual=this.value">
+                <option value="none" ${(f.visual||f.id)==="none"?"selected":""}>Нет</option>
+                <option value="concrete" ${(f.visual||f.id)==="concrete"?"selected":""}>Бетон</option>
+                <option value="screw" ${(f.visual||f.id)==="screw"?"selected":""}>Сваи</option>
+                <option value="anchor" ${(f.visual||f.id)==="anchor"?"selected":""}>Анкера</option>
+              </select></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('foundations',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Размещение</h4>
+          <div class="table-wrap"><table class="admin-table"><tr><th>Вкл</th><th>Название</th><th>Коэф.</th><th></th></tr>
+            ${c.placements.map((p, i) => `<tr>
+              <td><input type="checkbox" ${p.enabled!==false?"checked":""} onchange="adminDraft.canopy.placements[${i}].enabled=this.checked"></td>
+              <td><input type="text" style="width:145px" value="${escHtml(p.name)}" oninput="adminDraft.canopy.placements[${i}].name=this.value"></td>
+              <td><input type="number" step="0.05" value="${p.coeff}" oninput="adminDraft.canopy.placements[${i}].coeff=+this.value"></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('placements',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Формы крыши</h4>
+          <div class="table-wrap"><table class="admin-table"><tr><th>Вкл</th><th>Форма</th><th>У стены</th><th>Коэф.</th><th></th></tr>
+            ${c.roofTypes.map((r, i) => `<tr>
+              <td><input type="checkbox" ${r.enabled!==false?"checked":""} onchange="adminDraft.canopy.roofTypes[${i}].enabled=this.checked"></td>
+              <td><input type="text" style="width:120px" value="${escHtml(r.name)}" oninput="adminDraft.canopy.roofTypes[${i}].name=this.value"></td>
+              <td><input type="checkbox" ${r.allowWall!==false?"checked":""} onchange="adminDraft.canopy.roofTypes[${i}].allowWall=this.checked"></td>
+              <td><input type="number" step="0.05" value="${r.coeff}" oninput="adminDraft.canopy.roofTypes[${i}].coeff=+this.value"></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('roofTypes',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Ограничения размеров (Навес, м)</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><small>Ширина от</small><input type="number" step="0.5" class="num-input" value="${c.limits.canopy.wMin}" oninput="adminDraft.canopy.limits.canopy.wMin=+this.value"></div>
+            <div><small>Ширина до</small><input type="number" step="0.5" class="num-input" value="${c.limits.canopy.wMax}" oninput="adminDraft.canopy.limits.canopy.wMax=+this.value"></div>
+            <div><small>Длина от</small><input type="number" step="0.5" class="num-input" value="${c.limits.canopy.lMin}" oninput="adminDraft.canopy.limits.canopy.lMin=+this.value"></div>
+            <div><small>Длина до</small><input type="number" step="0.5" class="num-input" value="${c.limits.canopy.lMax}" oninput="adminDraft.canopy.limits.canopy.lMax=+this.value"></div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Ограничения размеров (Козырёк, м)</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><small>Вылет от</small><input type="number" step="0.1" class="num-input" value="${c.limits.visor.wMin}" oninput="adminDraft.canopy.limits.visor.wMin=+this.value"></div>
+            <div><small>Вылет до</small><input type="number" step="0.1" class="num-input" value="${c.limits.visor.wMax}" oninput="adminDraft.canopy.limits.visor.wMax=+this.value"></div>
+            <div><small>Ширина от</small><input type="number" step="0.1" class="num-input" value="${c.limits.visor.lMin}" oninput="adminDraft.canopy.limits.visor.lMin=+this.value"></div>
+            <div><small>Ширина до</small><input type="number" step="0.1" class="num-input" value="${c.limits.visor.lMax}" oninput="adminDraft.canopy.limits.visor.lMax=+this.value"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (adminTab === "colors") {
+    const c = d.canopy;
+    const covsWithColor = c.coverages.filter(x => (x.visual || x.id) !== "none");
+    el.innerHTML = `
+      <div class="admin-grid">
+        <div class="admin-card wide">
+          <div class="admin-card-head">
+            <h4>Цвета кровли (привязка к покрытиям)</h4>
+            <button type="button" class="btn btn-sm btn-primary" onclick="adminAddRoofColor()">+ Добавить цвет кровли</button>
+          </div>
+          <div class="table-wrap"><table class="admin-table">
+            <tr><th>Вкл</th><th>Цвет</th><th>Название</th><th>Прозр.</th><th>Для каких покрытий</th><th></th></tr>
+            ${c.roofColors.map((rc, i) => `<tr>
+              <td><input type="checkbox" ${rc.enabled!==false?"checked":""} onchange="adminDraft.canopy.roofColors[${i}].enabled=this.checked"></td>
+              <td><input type="color" class="color-pick" value="${escHtml(rc.hex)}" oninput="adminDraft.canopy.roofColors[${i}].hex=this.value"></td>
+              <td><input type="text" style="width:140px" value="${escHtml(rc.name)}" oninput="adminDraft.canopy.roofColors[${i}].name=this.value"></td>
+              <td><input type="number" step="0.05" min="0.15" max="1" style="width:62px" value="${rc.opacity ?? 0.6}" oninput="adminDraft.canopy.roofColors[${i}].opacity=+this.value"></td>
+              <td><div class="cov-checks">
+                ${covsWithColor.map(cv => {
+                  const has = Array.isArray(rc.forCoverages) && (rc.forCoverages.includes(cv.id) || rc.forCoverages.includes("*"));
+                  return `<label class="cov-chip"><input type="checkbox" ${has?"checked":""} onchange="adminToggleColorCov(${i},'${escHtml(cv.id)}',this.checked)">${escHtml(cv.name.split(" ")[0])}</label>`;
+                }).join("")}
+              </div></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('roofColors',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+
+        <div class="admin-card wide">
+          <div class="admin-card-head">
+            <h4>Цвета каркаса (металла)</h4>
+            <button type="button" class="btn btn-sm btn-soft" onclick="adminAddMetalColor()">+ Добавить цвет каркаса</button>
+          </div>
+          <div class="table-wrap"><table class="admin-table">
+            <tr><th>Вкл</th><th>Цвет</th><th>Название</th><th></th></tr>
+            ${c.metalColors.map((mc, i) => `<tr>
+              <td><input type="checkbox" ${mc.enabled!==false?"checked":""} onchange="adminDraft.canopy.metalColors[${i}].enabled=this.checked"></td>
+              <td><input type="color" class="color-pick" value="${escHtml(mc.hex)}" oninput="adminDraft.canopy.metalColors[${i}].hex=this.value"></td>
+              <td><input type="text" style="width:220px" value="${escHtml(mc.name)}" oninput="adminDraft.canopy.metalColors[${i}].name=this.value"></td>
+              <td><button type="button" class="btn-del" title="Удалить" onclick="adminDeleteItem('metalColors',${i},1)">×</button></td>
+            </tr>`).join("")}
+          </table></div>
+        </div>
+      </div>
+    `;
+  } else {
+    const jsonText = JSON.stringify(d, null, 2);
+    el.innerHTML = `
+      <div class="notice">
+        <b>Как сохранить изменения для всех клиентов сайта:</b><br>
+        1. Настройте цены, опции и пароль → нажмите «Сохранить и применить».<br>
+        2. Скопируйте код ниже и замените им блок <code>const DEFAULT_CONFIG = { ... };</code> в файле <code>configurator_v6.html</code>, затем перезалейте файл на сайт.
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="btn btn-soft" onclick="downloadConfigJson()">Скачать config.json</button>
+        <label class="btn" style="cursor:pointer">Загрузить config.json
+          <input type="file" accept=".json" style="display:none" onchange="importConfigJson(this)">
+        </label>
+        <button class="btn btn-primary" onclick="copyConfigCode()">Скопировать DEFAULT_CONFIG</button>
+      </div>
+      <textarea id="exportArea" class="code-area" readonly>const DEFAULT_CONFIG = ${jsonText};</textarea>
+    `;
+  }
+}
+
+function saveAdminAndClose() {
+  CFG = deepClone(adminDraft);
+  saveConfigToBrowser();
+  closeModal("adminModal");
+  renderAll();
+}
+
+function resetAdminConfig() {
+  if (!confirm("Сбросить все цены, опции и настройки к заводским?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  CFG = deepClone(DEFAULT_CONFIG);
+  adminDraft = deepClone(CFG);
+  renderAdminTab();
+  renderAll();
+}
+
+function downloadConfigJson() {
+  const blob = new Blob([JSON.stringify(adminDraft, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "config.json";
+  a.click();
+}
+
+function importConfigJson(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      adminDraft = Object.assign(deepClone(DEFAULT_CONFIG), JSON.parse(reader.result));
+      renderAdminTab();
+      alert("Настройки загружены! Нажмите «Сохранить и применить».");
+    } catch (e) {
+      alert("Ошибка: неверный формат JSON файла.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function copyConfigCode() {
+  const area = document.getElementById("exportArea");
+  area.select();
+  navigator.clipboard ? navigator.clipboard.writeText(area.value) : document.execCommand("copy");
+  alert("Код DEFAULT_CONFIG скопирован в буфер обмена!");
+}
+
+function openOrderModal() {
+  const res = calcCanopy();
+  const text = `${res.title}\n` +
+    res.specs.map(([k, v]) => `• ${k}: ${v}`).join("\n") +
+    `\nИтого: ${CFG.hidePrices ? "По запросу" : fmtRub(res.total)}`;
+  document.getElementById("orderSummary").textContent = text;
+  document.getElementById("orderResult").style.display = "none";
+  openModal("orderModal");
+}
+
+async function submitOrder() {
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const comment = document.getElementById("custComment").value.trim();
+  const out = document.getElementById("orderResult");
+  const btn = document.querySelector("#orderModal .btn-primary");
+
+  if (!name || !phone) {
+    alert("Пожалуйста, укажите имя и телефон.");
+    return;
+  }
+
+  const summary = document.getElementById("orderSummary").textContent;
+  btn.disabled = true;
+  btn.textContent = "Отправляем…";
+  out.style.display = "none";
+
+  try {
+    const resp = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: "28ddbd74-10c1-45a5-a584-328adfdfc159",
+        subject: "Заявка с 3D-конфигуратора навесов",
+        from_name: "Конфигуратор навесов",
+        "Имя": name,
+        "Телефон": phone,
+        "Комментарий": comment || "—",
+        "Параметры заказа": summary
+      })
+    });
+    const data = await resp.json();
+    if (data.success) {
+      out.style.color = "var(--ok)";
+      out.textContent = "Заявка отправлена! Мы скоро свяжемся с вами.";
+      out.style.display = "block";
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custComment").value = "";
+    } else {
+      throw new Error(data.message || "Ошибка отправки");
+    }
+  } catch (err) {
+    out.style.color = "var(--danger)";
+    out.textContent = "Не удалось отправить заявку. Пожалуйста, позвоните нам по телефону.";
+    out.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Отправить заявку";
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  init3D();
+  renderAll();
+  resetCamera();
+  if (window.location.hash === "#admin") openAdminAuth();
+});
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#admin") openAdminAuth();
+});
+</script>
+</body>
+</html>
